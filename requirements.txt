@@ -1,0 +1,24 @@
+langchain>=0.3.0
+langchain-openai>=0.3.0
+langgraph>=0.2.0
+langgraph-cli[inmem]>=0.2.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+fastmcp>=2.0.0
+typer>=0.12.0
+python-dotenv>=1.0.0
+# Workbench：OpenHarness 工具 / 权限 / 记忆 / 可选 LLM 主循环
+openharness-ai==0.1.9
+# Workbench 可选 MySQL 存储后端（WORKBENCH_DB_URL=mysql://...）
+pymysql>=1.1.0
+# 自动化任务页面的 cron 调度计算（daily/weekly/cron 统一走它算下次触发）
+croniter>=2.0
+# 文档空间：PDF 抽取（可选；.docx 用标准库解析，无需依赖）
+pypdf>=4.0.0
+# 飞书长连接收事件（WebSocket 客户端 + 事件分发/Protobuf 帧）
+lark-oapi>=1.4.0
+# Workbench 桌面端（本地 WebView 窗口；Windows 依赖系统 Edge WebView2）
+pywebview>=6.2
+pyobjc-framework-Quartz>=10.0; sys_platform == "darwin"
+# 仅打包独立 exe 时需要（build-exe.cmd）
+pyinstaller>=6.22

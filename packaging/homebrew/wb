@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Workbench Homebrew 命令行入口：首次运行创建独立 venv，之后直接透传给 CLI。
+set -euo pipefail
+
+WB_BIN_DIR="$(cd "$(dirname "$0")" && pwd)"
+WB_PREFIX="$(cd "$WB_BIN_DIR/.." && pwd)"
+WB_SHARE="$WB_PREFIX/share/workbench"
+WB_HOME="${WORKBENCH_DATA_HOME:-$HOME/.workbench}"
+WB_VENV="${WORKBENCH_VENV:-$WB_HOME/venv}"
+WB_PY="$WB_VENV/bin/python"
+
+if [ ! -x "$WB_PY" ]; then
+  echo "首次运行：创建 Python 环境 $WB_VENV" >&2
+  mkdir -p "$WB_HOME"
+  python3 -m venv "$WB_VENV"
+  "$WB_PY" -m pip install --quiet --upgrade pip
+  "$WB_PY" -m pip install --quiet --disable-pip-version-check -r "$WB_SHARE/requirements-cli.txt"
+fi
+
+export PYTHONPATH="$WB_SHARE/lib${PYTHONPATH:+:$PYTHONPATH}"
+export WORKBENCH_DATA_HOME="$WB_HOME"
+mkdir -p "$WB_HOME/data" "$WB_HOME/workspace" "$WB_HOME/exports"
+exec "$WB_PY" -m workbench.cli "$@"

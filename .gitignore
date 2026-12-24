@@ -1,0 +1,37 @@
+# --- 凭据与个人配置（绝不入库）---
+# workbench/data/ 是运行时数据目录：db_config.json（库地址+密码）、model_config.json（API Key）、
+# im_config.json（IM 密钥）、workbench.db / index.db、备份、通知、日志 —— 整目录忽略
+.env
+workbench/data/
+data/
+.openharness/
+.workbuddy/
+.zcode/
+
+# --- 构建产物（体积大且本机相关）---
+build/
+dist/
+logs/
+*.dmg
+
+# --- 虚拟环境 ---
+.venv/
+.venv-*/
+venv/
+
+# --- Python / 系统杂物 ---
+__pycache__/
+*.pyc
+.DS_Store
+
+# --- 自测与导出的临时产物（都落在项目根目录下）---
+wb-*/
+evals/reports/
+workbench/exports/
+
+# --- 一次性个人迁移脚本（硬编码本机路径）---
+import_export.py
+
+# --- 个人演示材料 ---
+群内自动生成并执行任务.miora
+wechat-login-qr.svg

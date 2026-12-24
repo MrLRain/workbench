@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>连接工作台 · Workbench</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f8fa;--panel:white;--ink:#191c22;--muted:#626a76;--line:#e1e4ea;--accent:#3665f3;--soft:#eef3ff}
+@media(prefers-color-scheme:dark){:root{--bg:#141517;--panel:#1f2124;--ink:#f4f5f7;--muted:#b3b9c4;--line:#3a3c42;--accent:#90acff;--soft:#243154}}
+body{margin:0;display:grid;min-height:100vh;place-items:center;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{margin:20px;width:min(440px,calc(100% - 40px));box-sizing:border-box;background:var(--panel);padding:32px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 32px #14254408}
+svg{width:30px;height:30px;padding:9px;color:var(--accent);background:var(--soft);border-radius:13px}
+h1{font-size:21px;margin:14px 0 6px}p{margin:0;color:var(--muted)}section{margin:22px 0;border-top:1px solid var(--line);padding-top:18px}
+section p{margin-top:4px;font-size:13px}footer{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;border-radius:8px;border:1px solid var(--line);padding:7px 15px;cursor:pointer;color:inherit;background:var(--panel)}
+button:first-child{background:var(--ink);color:var(--panel);border-color:var(--ink)}button:disabled{opacity:.55;cursor:wait}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+<ellipse cx="11" cy="5" rx="8" ry="3"/><path d="M3 5v14c0 2 5 3 9 3M19 5v6M3 12c0 2 5 3 9 3M16 15l6 6m0-6-6 6"/>
+</svg>
+<h1>无法连接到远程 MySQL</h1>
+<p id="message" role="status">__PROBLEM__</p>
+<section>
+<strong>也可以先使用这台电脑上的数据</strong>
+<p>本地 SQLite 与远程数据相互独立，修改不会自动同步。此次不自动启动定时任务和消息接收。原连接配置会保留，下次打开时会再次连接 MySQL。</p>
+</section>
+<footer>
+<button data-mode="retry">重新连接</button>
+<button data-mode="local">使用本地工作台</button>
+</footer>
+</main>
+<script>
+const buttons=document.querySelectorAll('button'),message=document.getElementById('message');
+for(const button of buttons) button.onclick=async()=>{
+  buttons.forEach(b=>b.disabled=true);
+  const mode=button.dataset.mode;
+  message.textContent=mode==='local'?'正在打开本地工作台…':'正在重新连接 MySQL…';
+  try{
+    const response=await fetch('/api/desktop/connect/'+mode,{method:'POST',headers:{'X-Workbench-Startup':'__TOKEN__'}});
+    if(!response.ok) throw new Error();
+    const result=await response.json();
+    if(result.ok){location.replace('/');return}
+    message.textContent=result.message;
+  }catch{message.textContent='工作台未能加载，请重新打开应用并检查启动日志。'}
+  buttons.forEach(b=>b.disabled=false);
+};
+</script>
+</body>
+</html>

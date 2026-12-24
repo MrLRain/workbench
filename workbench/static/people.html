@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人员 Agent 门户 · Workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236b4fd8'/%3E%3Ccircle cx='16' cy='12' r='5' fill='%23fff'/%3E%3Cpath d='M7 26c1.5-6 5-8 9-8s7.5 2 9 8' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f7fa; --panel:#fff; --ink:#1d2733; --muted:#718096; --line:#e3e8ef;
+  --brand:#2f6feb; --brand-soft:#eaf1ff; --ok:#1f9254; --ok-soft:#e8f6ee;
+  --warn:#b7791f; --warn-soft:#fff5e2; --danger:#c0392b; --danger-soft:#fdeceb;
+  --purple:#6b4fd8; --purple-soft:#f0ecff;
+  --radius:10px; --shadow:0 1px 3px rgba(21,35,60,.06),0 8px 24px rgba(21,35,60,.04);
+}
+*{box-sizing:border-box}
+/* ---------- 滚动条：门户紫系配色 ---------- */
+*{scrollbar-width:thin;scrollbar-color:#c9c2ea #f0eef8}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#f0eef8}
+::-webkit-scrollbar-thumb{background:#c9c2ea;border-radius:6px;border:2px solid #f0eef8}
+::-webkit-scrollbar-thumb:hover{background:var(--purple)}
+::-webkit-scrollbar-thumb:active{background:#5a3fc0}
+::-webkit-scrollbar-corner{background:#f0eef8}
+/* ---------- 连接状态条 ---------- */
+#netbar{position:fixed;top:0;left:0;right:0;z-index:99;display:none;align-items:center;gap:10px;
+  padding:8px 16px;font-size:12px;background:var(--warn-soft);color:#6b5a2e;
+  border-bottom:1px solid #e0c68c;box-shadow:0 2px 10px rgba(120,90,20,.12)}
+#netbar.show{display:flex}
+#netbar.ok{background:var(--ok-soft);color:#1c6b41;border-bottom-color:#bfe3cd}
+#netbar .ndot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--warn);animation:npulse 1.2s infinite}
+#netbar.ok .ndot{background:var(--ok);animation:none}
+@keyframes npulse{0%,100%{opacity:1}50%{opacity:.35}}
+#netbar button{margin-left:auto;border:1px solid #d9b96f;background:var(--panel);border-radius:6px;
+  padding:2px 10px;font-size:12px;color:#6b5a2e}
+#netbar.ok button{display:none}
+body.netdown .topbar{top:37px}
+body.netdown .side{top:119px;height:calc(100vh - 129px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.55}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--brand);text-decoration:none}
+.topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 24px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#2f6feb,#6b4fd8);
+  color:#fff;display:grid;place-items:center;font-size:18px;font-weight:700}
+.brand h1{margin:0;font-size:17px}.brand p{margin:1px 0 0;font-size:11px;color:var(--muted)}
+.sources{display:flex;gap:8px;flex-wrap:wrap;margin-left:14px}
+.src{display:flex;align-items:center;gap:6px;background:var(--wb-subtle);border:1px solid var(--line);
+  border-radius:20px;padding:4px 11px;font-size:11px;color:var(--wb-secondary)}
+.src b{font-weight:600}.src .d{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.src .d.off{background:var(--danger)}
+.topactions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 13px;font-size:13px}
+.btn:hover{border-color:#b9c6da;background:var(--wb-subtle)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#255fd0}.btn.sm{padding:3px 9px;font-size:12px;border-radius:6px}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:18px;padding:18px 24px 40px;max-width:1560px;margin:0 auto}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:12px;height:calc(100vh - 92px);position:sticky;top:82px;overflow:auto}
+.side h3{margin:4px 6px 10px;font-size:12px;color:var(--muted);letter-spacing:1px;font-weight:600}
+.pcard{display:flex;gap:10px;align-items:flex-start;border:1px solid transparent;border-radius:9px;
+  padding:9px 10px;margin-bottom:5px;cursor:pointer;width:100%;text-align:left;background:transparent}
+.pcard:hover{background:var(--wb-subtle)}.pcard.on{background:var(--brand-soft);border-color:#cddcff}
+.avatar{width:34px;height:34px;flex:0 0 34px;border-radius:9px;display:grid;place-items:center;
+  color:#fff;font-weight:700;font-size:15px}
+.pc-main{min-width:0;flex:1}.pc-name{font-weight:600;font-size:13px}
+.pc-role{font-size:11px;color:var(--muted);margin-top:1px}
+.pc-sum{font-size:11px;color:var(--wb-secondary);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:600}
+.b-lead{background:var(--purple-soft);color:var(--purple)}
+.b-member{background:var(--brand-soft);color:var(--brand)}
+.b-analyst{background:var(--warn-soft);color:var(--warn)}
+.b-viewer{background:var(--wb-hover);color:var(--wb-secondary)}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);
+  border-radius:9px;padding:4px;margin-bottom:14px;box-shadow:var(--shadow)}
+.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:7px;font-size:13px;color:var(--wb-secondary)}
+.tabs button.on{background:var(--brand);color:#fff;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
+.hero{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.hero .avatar{width:56px;height:56px;flex-basis:56px;border-radius:14px;font-size:24px}
+.hero-main{flex:1;min-width:260px}.hero h2{margin:0;font-size:21px}
+.hero .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.hero .summary{margin-top:9px;color:#31415a;font-size:13px;line-height:1.7}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.kpi{background:var(--wb-subtle);border:1px solid var(--line);border-radius:8px;padding:7px 12px;min-width:86px}
+.kpi b{display:block;font-size:18px;line-height:1.2}.kpi span{font-size:10px;color:var(--muted)}
+.cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.cap-box{border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:var(--wb-subtle)}
+.cap-box.no{background:#fffcfc;border-color:#f3dedd}
+.cap-box h4{margin:0 0 8px;font-size:12px;letter-spacing:.5px}
+.cap-box.yes h4{color:var(--ok)}.cap-box.no h4{color:var(--danger)}
+.cap-box ul{margin:0;padding-left:17px;font-size:12px;color:var(--wb-secondary);line-height:1.9}
+.pages{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.page-btn{border:1px solid #cddcff;background:var(--brand-soft);color:var(--brand);
+  border-radius:20px;padding:4px 12px;font-size:12px}
+.page-btn:hover{background:#dbe8ff}
+.section-title{font-size:12px;color:var(--muted);letter-spacing:1px;margin:0 0 9px;font-weight:600}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:390px;overflow:auto;
+  padding:4px 2px 8px;min-height:120px}
+.msg{max-width:86%;border-radius:10px;padding:9px 12px;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:var(--brand);color:#fff}
+.msg.agent{align-self:flex-start;background:var(--wb-hover);border:1px solid var(--line)}
+.msg .who{font-size:10px;opacity:.72;margin-bottom:4px}
+.g-body{white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.g-body.md{white-space:normal}
+.g-body.md p{margin:0 0 6px}.g-body.md p:last-child{margin-bottom:0}
+.g-body.md .mdh{font-weight:700;font-size:13px;margin:5px 0 3px}
+.g-body.md ul,.g-body.md ol{margin:4px 0;padding-left:20px}
+.g-body.md li{margin:2px 0}
+.g-body.md code{background:rgba(120,130,150,.12);padding:1px 5px;border-radius:4px;font-size:12px}
+.g-body.md pre.mdcode{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;margin:6px 0;font-size:12px;white-space:pre-wrap}
+.g-body.md a{color:var(--brand)}
+.g-attention{margin-top:7px;padding:6px 9px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;
+  color:#b45309;font-size:12px;line-height:1.5;white-space:normal}
+.actions-mini{margin-top:7px;display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10px;border-radius:5px;padding:1px 6px;background:#e7edf7;color:var(--wb-secondary)}
+.tag.deny{background:var(--danger-soft);color:var(--danger)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.navbar-msg{background:var(--brand-soft);border:1px solid #cddcff;border-radius:9px;
+  padding:9px 12px;font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.navbar-msg.denied{background:var(--danger-soft);border-color:#f3dedd}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--wb-subtle);border-radius:16px;padding:4px 11px;font-size:11px;color:var(--wb-secondary)}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.composer{display:flex;gap:8px;margin-top:8px}
+.composer input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;outline:none;background:var(--wb-subtle)}
+.composer input:focus{border-color:var(--brand);background:var(--panel);box-shadow:0 0 0 3px var(--brand-soft)}
+.opt{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:8px}
+details{margin-top:10px}summary{cursor:pointer;font-size:12px;color:var(--brand)}
+pre{background:var(--wb-subtle);border:1px solid var(--line);border-radius:8px;padding:12px;
+  font-size:11px;line-height:1.65;overflow:auto;white-space:pre-wrap;max-height:340px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:middle}
+.tbl th{background:var(--wb-subtle);color:var(--muted);font-weight:600;font-size:11px;white-space:nowrap}
+.tbl td.yes{color:var(--ok);font-weight:700;text-align:center}
+.tbl td.no{color:#c2cbd8;text-align:center}.tbl tr:hover td{background:var(--wb-subtle)}
+.src-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);
+  border-radius:9px;padding:12px 14px;background:var(--wb-subtle);margin-bottom:10px}
+.src-card .ico{width:32px;height:32px;flex:0 0 32px;border-radius:8px;background:var(--brand-soft);
+  color:var(--brand);display:grid;place-items:center;font-size:16px}
+.src-card code{font-size:11px;color:var(--wb-secondary);word-break:break-all}
+.warn{background:var(--warn-soft);border:1px solid #f0dfb8;color:#8a6218;
+  border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:10px}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.toast{position:fixed;right:22px;bottom:22px;background:#1d2733;color:#fff;border-radius:8px;
+  padding:10px 15px;font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:none}
+/* 门户设置抽屉：模型 / 规则 / 人员 三块配置 */
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(780px,96vw);background:var(--panel);
+  border-left:1px solid var(--line);box-shadow:-14px 0 44px rgba(21,35,60,.14);
+  transform:translateX(103%);transition:transform .24s ease;z-index:60;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.drawer-head b{font-size:15px}
+.drawer-body{padding:16px 18px 34px;overflow:auto;flex:1}
+.mask{position:fixed;inset:0;background:rgba(20,30,50,.30);opacity:0;pointer-events:none;
+  transition:opacity .2s;z-index:55}
+.mask.on{opacity:1;pointer-events:auto}
+.dtabs{display:flex;gap:3px;background:var(--wb-subtle);border-radius:8px;padding:3px;margin-left:auto}
+.dtabs button{border:0;background:transparent;padding:5px 13px;border-radius:6px;font-size:12px;color:var(--wb-secondary)}
+.dtabs button.on{background:var(--panel);color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .full{grid-column:1/-1}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:7px;
+  padding:7px 9px;font-size:12px;background:var(--wb-subtle);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);background:var(--panel);
+  box-shadow:0 0 0 3px var(--brand-soft)}
+.field textarea{min-height:62px;resize:vertical}
+.field .hint{font-size:10px;color:var(--muted);margin-top:3px}
+.mini-title{font-size:12px;color:var(--muted);letter-spacing:.5px;font-weight:600;margin:18px 0 8px;
+  display:flex;align-items:center;gap:8px}
+.mini-title:first-child{margin-top:0}
+.switch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;
+  padding:10px 12px;background:var(--wb-subtle);font-size:12px;margin-bottom:12px}
+.switch b{font-size:12px}
+.switch .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.switch input{width:16px;height:16px;margin-left:auto;accent-color:var(--brand)}
+.pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:10px;background:var(--wb-hover);color:var(--wb-secondary)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--danger-soft);color:var(--danger)}
+.pill.brand{background:var(--brand-soft);color:var(--brand)}
+.row-actions{display:flex;gap:5px;flex-wrap:wrap}
+.rule-item{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:7px;background:var(--wb-subtle)}
+.rule-item .rh{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.rule-item .rh b{font-size:12px}
+.rule-item p{margin:4px 0 0;font-size:12px;color:var(--wb-secondary);line-height:1.6}
+.rule-item.off{opacity:.55}
+.model-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--wb-secondary)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.status-dot.bad{background:var(--danger)}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.side{height:auto;position:static;max-height:280px}.cap-grid{grid-template-columns:1fr}.form{grid-template-columns:1fr}}
+@media print{.topbar,.side,.tabs,.composer,.chips,.opt,.actions-mini,details,.topactions{display:none!important}
+  .layout{display:block;padding:0}.card{box-shadow:none;page-break-inside:avoid}.chat{max-height:none}}
+</style>
+<link rel="stylesheet" href="/static/themes.css">
+<link rel="stylesheet" href="/static/workbench.css">
+<script>
+const prefs=window.__WB_UI_PREFS__||{};
+const docRoot=document.documentElement;
+docRoot.dataset.mode=prefs.mode||'auto';docRoot.dataset.theme=prefs.theme||'default';
+const scheme=matchMedia('(prefers-color-scheme:dark)');
+function portalMode(){docRoot.dataset.dark=(docRoot.dataset.mode==='dark'||(docRoot.dataset.mode==='auto'&&scheme.matches))?'1':'0'}
+portalMode();scheme.addEventListener('change',portalMode);
+</script>
+</head>
+<body class="portal">
+<div id="netbar" role="status" aria-live="polite">
+  <span class="ndot"></span><span id="netMsg">与工作台服务的连接中断，正在自动重连…</span>
+  <button onclick="netRetryNow()">立即重试</button>
+</div>
+<!-- local-session -->
+<div class="topbar">
+  <div class="brand"><div class="logo">A</div><div><h1>人员 Agent 门户</h1>
+    <p>业务需求 + 代码空间 + 数据库 → 每个人能做什么 → 每人的专属 Agent</p></div></div>
+  <div class="sources" id="srcBar"></div>
+  <div class="topactions">
+    <button class="btn" onclick="openDrawer('model')">⚙ 门户设置</button>
+    <button class="btn" onclick="reanalyze()">↻ 重新分析材料</button>
+    <button class="btn" onclick="location.href='/people/print'">🖨 打印矩阵</button>
+    <button class="btn" onclick="location.href='/api/roles/export?fmt=csv'">导出 CSV</button>
+    <button class="btn primary" onclick="location.href='/'">返回工作台</button>
+  </div>
+</div>
+
+<div class="mask" id="mask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <b id="drawerTitle">门户设置</b>
+    <div class="dtabs">
+      <button data-dtab="model" class="on" onclick="setDrawerTab('model')">模型</button>
+      <button data-dtab="wave" onclick="setDrawerTab('wave')">波次</button>
+      <button data-dtab="rule" onclick="setDrawerTab('rule')">规则</button>
+      <button data-dtab="skill" onclick="setDrawerTab('skill')">角色技能</button>
+      <button data-dtab="person" onclick="setDrawerTab('person')">人员</button>
+    </div>
+    <button class="btn sm" onclick="closeDrawer()">关闭</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="layout">
+  <aside class="side"><h3 id="sideTitle">人员 · 加载中</h3><div id="people"></div></aside>
+  <main>
+    <div class="tabs">
+      <button data-tab="agent" class="on" onclick="setTab('agent')">专属 Agent</button>
+      <button data-tab="group" onclick="setTab('group')">群讨论</button>
+      <button data-tab="matrix" onclick="setTab('matrix')">能力矩阵</button>
+      <button data-tab="materials" onclick="setTab('materials')">材料来源</button>
+    </div>
+    <div id="tabAgent"></div>
+    <div id="tabGroup" style="display:none"></div>
+    <div id="tabMatrix" style="display:none"></div>
+    <div id="tabMaterials" style="display:none"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const S={people:[],pages:[],roles:[],sources:[],summary:{},warnings:[],last:null,
+  current:null,prompt:'',tab:'agent',autoNav:true,navTimer:null,session:'default',
+  models:[],modelSummary:{},llmAllowed:false,roleOptions:[],rulesCount:0,
+  personRules:null,personModel:null,personLlm:null,useModel:false,
+  dtab:'model',rules:[],rulesMeta:{roles:[],people:[]},editPid:'',modelEditing:'',
+  groups:[],groupPeople:[],groupModes:[],groupLlmAllowed:false,
+  currentGroup:null,groupMsgs:[],groupSeq:0,groupTimer:null,groupBusy:false};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 轻量 Markdown：先转义再替换，支持 **粗** *斜* `码` 行内代码、- / 1. 列表、# 标题、围栏代码块、链接。 */
+function mdLite(src){
+  const s=String(src==null?'':src).replace(/\r\n?/g,'\n');
+  const inline=t=>esc(t)
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/(^|[^*])\*([^*]+)\*/g,'$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const lines=s.split('\n'),out=[];let i=0,list=null;
+  const close=()=>{if(list){out.push(`</${list}>`);list=null}};
+  while(i<lines.length){
+    const ln=lines[i],t=ln.trim();
+    if(/^```/.test(t)){close();const body=[];i++;
+      while(i<lines.length&&!/^```/.test(lines[i].trim())){body.push(lines[i]);i++}i++;
+      out.push(`<pre class="mdcode">${esc(body.join('\n'))}</pre>`);continue}
+    if(!t){close();i++;continue}
+    const h=t.match(/^(#{1,6})\s+(.*)$/);
+    if(h){close();out.push(`<div class="mdh">${inline(h[2])}</div>`);i++;continue}
+    const ul=t.match(/^[-*+]\s+(.*)$/),ol=t.match(/^\d+[.)]\s+(.*)$/);
+    if(ul||ol){const tag=ul?'ul':'ol';if(list!==tag){close();out.push(`<${tag}>`);list=tag}
+      out.push(`<li>${inline(ul?ul[1]:ol[1])}</li>`);i++;continue}
+    close();out.push(`<p>${inline(t)}</p>`);i++;
+  }
+  close();return out.join('');
+}
+const colorOf=r=>({lead:'#6b4fd8',member:'#2f6feb',analyst:'#c78a1c',viewer:'#7b8798'}[r]||'#2f6feb');
+const badge=r=>({lead:'项目负责人',member:'执行人员',analyst:'数据分析师',viewer:'客户观察者'}[r]||r);
+async function api(path,opts){
+  let r;
+  try{ r=await fetch(path,opts); }
+  catch(e){ netDown(); throw new Error('与工作台服务的连接中断'); }
+  if(r.status>=500) netDown();
+  else if(r.ok && NET.down) netUp();
+  if(!r.ok){
+    let m='请求失败';
+    try{
+      const d=await r.json();
+      m=typeof d.detail==='string'?d.detail
+        :(Array.isArray(d.detail)?d.detail.map(x=>x.msg||JSON.stringify(x)).join('；')
+        :(d.detail?JSON.stringify(d.detail):m));
+    }catch(e){}
+    throw new Error(m);
+  }
+  return r.json();
+}
+async function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function go(url){location.href=url}
+
+/* ---------------- 话题输入框：图片 / 文件上传（复用 /api/upload） ---------------- */
+async function uploadTopicFiles(files){
+  if(!files||!files.length)return;
+  toast('上传中…'+files.length+' 个文件');
+  let ok=0;const errs=[];
+  for(const f of files){
+    const fd=new FormData();fd.append('file',f);  // 不传 ws，后端用默认空间
+    try{
+      const resp=await fetch('/api/upload',{method:'POST',body:fd});
+      const r=await resp.json();
+      if(!resp.ok)throw new Error(r.detail||resp.status);
+      ok++;
+      const el=$('gTopicInput');
+      if(el)el.value+=(el.value?'\n':'')+(r.kind==='image'?`[图片] ${r.path}`:`[附件] ${r.path}${r.indexed?'（已进索引）':''}`);
+    }catch(e){errs.push((f.name||'剪贴板文件')+'：'+e.message)}
+  }
+  toast(`上传完成 ${ok}/${files.length}`+(errs.length?'；'+errs.join('；'):''));
+}
+function pickTopicUpload(){
+  const inp=document.createElement('input');inp.type='file';inp.multiple=true;
+  inp.accept='.png,.jpg,.jpeg,.gif,.webp,.bmp,.svg,.pdf,.doc,.docx,.md,.markdown,.txt,.rst,.csv,.html';
+  inp.onchange=()=>uploadTopicFiles([...inp.files]);
+  inp.click();
+}
+function topicPaste(e){
+  const files=[...((e.clipboardData&&e.clipboardData.files)||[])];
+  if(!files.length)return;
+  e.preventDefault();uploadTopicFiles(files);
+}
+function topicDrop(e){
+  const files=[...((e.dataTransfer&&e.dataTransfer.files)||[])];
+  if(!files.length)return;
+  e.preventDefault();
+  if(e.currentTarget)e.currentTarget.classList.remove('drop-hot');
+  uploadTopicFiles(files);
+}
+
+/* ---------------- 连接自愈：断线挂条 + 指数退避探活，恢复后重跑 boot ---------------- */
+const NET={down:false,fails:0,delay:2000,timer:null};
+function netShow(msg,ok){
+  const bar=$('netbar');if(!bar)return;
+  bar.classList.add('show');bar.classList.toggle('ok',!!ok);
+  document.body.classList.toggle('netdown',!ok);
+  $('netMsg').textContent=msg;
+}
+function netHide(){
+  const bar=$('netbar');if(!bar)return;
+  bar.classList.remove('show','ok');document.body.classList.remove('netdown');
+}
+function netDown(){
+  NET.down=true;NET.fails+=1;NET.delay=Math.min(NET.delay*2,20000);
+  netShow(`与工作台服务的连接中断（第 ${NET.fails} 次），${Math.round(NET.delay/1000)}s 后自动重试…`);
+  if(NET.timer)clearTimeout(NET.timer);
+  NET.timer=setTimeout(netProbe,NET.delay);
+}
+function netUp(){
+  const was=NET.down;
+  NET.down=false;NET.fails=0;NET.delay=2000;
+  if(NET.timer){clearTimeout(NET.timer);NET.timer=null;}
+  if(!was){netHide();return;}
+  netShow('连接已恢复，正在刷新门户数据',true);
+  setTimeout(netHide,2600);
+  boot();
+}
+async function netProbe(){
+  NET.timer=null;
+  try{
+    const r=await fetch('/api/health',{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    netUp();
+  }catch(e){netDown();}
+}
+function netRetryNow(){
+  if(NET.timer){clearTimeout(NET.timer);NET.timer=null;}
+  NET.delay=1000;netProbe();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(NET.timer){clearTimeout(NET.timer);NET.timer=null;}}
+  else if(NET.down)netProbe();
+});
+
+async function boot(){
+  try{
+    const d=await api('/api/people');
+    S.people=d.people;S.pages=d.pages;S.roles=d.roles;S.sources=d.sources;
+    S.summary=d.summary;S.warnings=d.warnings;S.last=d.last_analysis;
+    S.models=d.models||[];S.modelSummary=d.model_summary||{};S.llmAllowed=!!d.llm_allowed;
+    S.roleOptions=d.role_options||[];S.rulesCount=d.rules_count||0;
+    renderSources();renderSidebar();renderMaterials();
+    if(S.people.length){
+      const saved=localStorage.getItem('wb_last_person');
+      const urlPid=new URLSearchParams(location.search).get('pid');
+      const init=S.people.some(p=>p.id===urlPid)?urlPid
+        :(S.people.some(p=>p.id===saved)?saved:S.people[0].id);
+      await select(init);
+    }else{
+      $('tabAgent').innerHTML='<div class="card empty">还没有人员档案。<div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
+        +'<button class="btn primary" onclick="openDrawer(\'person\')">＋ 新增人员</button>'
+        +'<button class="btn" onclick="reanalyze()">从材料自动生成</button></div>'
+        +'<div style="font-size:11px;color:var(--muted);margin-top:10px">新增人员只需姓名 + 角色；页面、工具与数据范围由角色推导。材料准备好后可用「从材料自动生成」。</div></div>';
+    }
+    await renderMatrix();
+    await loadGroups();
+  }catch(e){$('tabAgent').innerHTML='<div class="card empty">加载失败：'+esc(e.message)+'</div>'}
+}
+function renderSources(){
+  $('srcBar').innerHTML=S.sources.map(s=>`<span class="src" title="${esc(s.path)}"><i class="d ${s.ok?'':'off'}"></i>
+    <b>${esc(s.type)}</b> ${esc(s.detail)}</span>`).join('')+
+    `<span class="src"><b>${S.summary.people_union||0}</b> 人 · <b>${S.summary.pages||0}</b> 页面 · <b>${S.summary.tools||0}</b> 工具</span>`;
+}
+function renderSidebar(){
+  const roleCount=(S.roles&&S.roles.length)||(S.roleOptions||[]).length;
+  $('sideTitle').textContent='人员 · '+S.people.length+' 位 / '+roleCount+' 类角色';
+  $('people').innerHTML=S.people.map(p=>{
+    const k=(p.kpis||{});
+    const off=!p.enabled;
+    return `<button class="pcard ${S.current&&S.current.id===p.id?'on':''}" data-pid="${p.id}"
+      style="${off?'opacity:.5':''}" onclick="select('${p.id}')">
+      <span class="avatar" style="background:${colorOf(p.role)}">${esc(p.name.slice(0,1))}</span>
+      <span class="pc-main"><span class="pc-name">${esc(p.name)} <span class="badge b-${esc(p.role)}">${esc(p.role_name)}</span></span>
+      <span class="pc-role">${esc(p.department||'未分组')} · ${k.total||0} 项任务 · ${k.completion_rate||0}% 完成${off?' · 已停用':''}</span>
+      <span class="pc-sum">${esc(p.duty)}</span></span></button>`;
+  }).join('');
+}
+function setTab(tab){
+  S.tab=tab;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  ['agent','group','matrix','materials'].forEach(t=>{
+    $('tab'+t[0].toUpperCase()+t.slice(1)).style.display=t===tab?'block':'none';
+  });
+  if(tab==='matrix') renderMatrix();
+  if(tab==='group'){renderGroup();startGroupPoll();}
+  else stopGroupPoll();
+}
+async function select(pid){
+  try{
+    const d=await api('/api/people/'+encodeURIComponent(pid)+'/profile');
+    S.current=d.person;S.prompt=d.prompt;
+    S.personRules=d.rules||{items:[],counts:{global:0,role:0,person:0}};
+    S.personRoleSkills=d.role_skills||[];
+    S.personModel=d.model||null;S.personLlm=d.llm||{ready:false,why:'',global_allowed:false};
+    localStorage.setItem('wb_last_person',pid);
+    localStorage.setItem('wb_last_person_name',d.person.name);
+    renderSidebar();renderAgent();await loadMessages();
+  }catch(e){toast('读取档案失败：'+e.message)}
+}
+function ruleItemsHtml(){
+  const r=S.personRules||{items:[]};
+  if(!(r.items||[]).length)return '<div style="font-size:12px;color:var(--muted)">还没有生效规则。可在「门户设置 → 规则」加全员/角色规则，或在下面加一条本人规则。</div>';
+  return r.items.map(i=>`<div class="rule-item ${i.enabled?'':'off'}">
+    <div class="rh"><span class="pill ${i.scope==='global'?'brand':(i.scope==='role'?'warn':'ok')}">${esc(i.scope_label)}</span>
+      <b>${esc(i.title||'未命名')}</b>
+      ${i.target?`<span class="pill">${esc(i.target)}</span>`:''}
+      <span class="pill">优先级 ${i.priority}</span>
+      ${i.scope==='person'?`<button class="btn sm" onclick="delRule(${i.id})">删除</button>`:''}</div>
+    <p>${esc(i.content)}</p></div>`).join('');
+}
+function renderAgent(){
+  const p=S.current,c=p.agent_card||{},k=p.kpis||{};
+  const can=(c.can||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const cannot=(c.cannot||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const pages=p.pages.map(key=>{
+    const meta=S.pages.find(x=>x.key===key)||{label:key,url:'/?view='+key};
+    return `<button class="page-btn" onclick="go('${esc(meta.url)}')">${esc(meta.label)} ↗</button>`;
+  }).join('');
+  const chips=(c.examples||[]).map(x=>`<button class="chip" onclick="quick(this)">${esc(x)}</button>`).join('');
+  const m=S.personModel||{};const llm=S.personLlm||{};
+  const ruleCounts=(S.personRules&&S.personRules.counts)||{global:0,role:0,person:0};
+  const roleSkillItems=(S.personRoleSkills||[]).filter(b=>b.enabled!==0);
+  const modeLabel={on:'本人：用模型',off:'本人：不用模型',inherit:'跟随门户'}[p.llm_mode]||p.llm_mode;
+  $('tabAgent').innerHTML=`
+  <div class="card"><div class="hero">
+    <div class="avatar" style="background:${colorOf(p.role)}">${esc(p.name.slice(0,1))}</div>
+    <div class="hero-main"><h2>${esc(c.name||p.name+' 的 Agent')} <span class="badge b-${esc(p.role)}">${esc(p.role_name)}</span>
+      ${p.enabled?'':'<span class="pill bad">已停用</span>'}</h2>
+      <div class="meta">${esc(c.identity||'')} · 档案 ID ${esc(p.id)} · 更新于 ${esc((p.updated_at||'').replace('T',' ').slice(0,16))}</div>
+      <div class="summary">${esc(p.summary)}</div>
+      <div class="model-line" style="margin-top:9px">
+        <span class="status-dot ${llm.ready?'':'bad'}"></span>
+        <b>${esc(llm.ready?(m.model||'模型'):'离线规则模式')}</b>
+        <span class="pill ${llm.ready?'ok':'warn'}">${llm.ready?'模型已启用':'未启用模型'}</span>
+        <span class="pill">${esc(modeLabel)}</span>
+        <span class="pill">规则 ${ruleCounts.global}/${ruleCounts.role}/${ruleCounts.person}</span>
+        ${llm.ready?'':`<span style="font-size:11px;color:var(--muted)">${esc(llm.why||'')}</span>`}
+      </div></div>
+    <div style="display:flex;gap:6px;margin-left:auto;flex-wrap:wrap">
+      <button class="btn sm" onclick="editPerson('${p.id}')">✎ 编辑</button>
+      <button class="btn sm" onclick="openDrawer('rule')">＋ 规则</button>
+      <button class="btn sm" onclick="openDrawer('model')">⚙ 模型</button>
+    </div></div>
+    <div class="kpis">
+      <div class="kpi"><b>${k.total||0}</b><span>名下任务</span></div>
+      <div class="kpi"><b>${k.done||0}</b><span>已完成</span></div>
+      <div class="kpi"><b>${k.completion_rate||0}%</b><span>完成率</span></div>
+      <div class="kpi"><b>${p.pages.length}</b><span>可进页面</span></div>
+      <div class="kpi"><b>${p.tools.length}</b><span>可调用工具</span></div>
+      <div class="kpi"><b>${esc(p.data_scope.type==='own'?'本人':(p.data_scope.type==='team'?'本部门':'全部'))}</b><span>数据范围</span></div>
+    </div>
+    <div class="cap-grid" style="margin-top:14px">
+      <div class="cap-box yes"><h4>✓ 能做什么</h4><ul>${can}</ul></div>
+      <div class="cap-box no"><h4>⛔ 不能做什么 · 越权会被拦截</h4><ul>${cannot}</ul></div>
+    </div>
+    <div style="margin-top:14px"><div class="section-title">可进入的页面（点击由 Agent 调用跳转）</div><div class="pages">${pages}</div></div>
+    <div style="margin-top:12px"><div class="section-title">材料依据</div>
+      <div class="actions-mini">${(p.sources||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div>
+    <details><summary>查看这个 Agent 的定义（System Prompt）</summary><pre>${esc(S.prompt)}</pre></details>
+  </div>
+
+  <div class="card"><div class="section-title">生效规则 · 全员 ${ruleCounts.global} / 角色 ${ruleCounts.role} / 本人 ${ruleCounts.person}（由门户统一维护，会自动注入 Agent 定义）</div>
+    <div id="ruleList">${ruleItemsHtml()}</div>
+    <div class="form" style="margin-top:10px">
+      <div class="field"><label>本人规则标题</label><input id="newRuleTitle" placeholder="例如：只做后端任务"></div>
+      <div class="field"><label>优先级（0-100）</label><input id="newRulePrio" type="number" value="80" min="0" max="100"></div>
+      <div class="field full"><label>规则内容</label><textarea id="newRuleContent" placeholder="例如：遇到前端相关问题，说明并转给前端负责人，不要自己改。"></textarea></div>
+      <div class="field full"><button class="btn primary sm" onclick="addPersonRule()">保存为 ${esc(p.name)} 的本人规则</button></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="section-title">生效技能 · 角色「${esc(p.role_name)}」配置 ${roleSkillItems.length} 项（任务命中时按配方执行，新建任务自动附加；门户设置 → 角色技能 里维护）</div>
+    <div id="roleSkillList">${roleSkillItems.length
+      ? roleSkillItems.map(b=>`<div class="rule-item"><div class="rh"><b>${esc(b.skill_name)}</b>
+          <span class="pill">优先级 ${b.priority}</span></div>
+          <p>适用：${esc((b.skill_keywords||[]).slice(0,4).join('、')||'通用')}　产出：${esc(b.skill_output||'按配方')}</p></div>`).join('')
+      : '<div class="hint" style="margin:8px 0">该角色还没有配置技能。</div>'}</div>
+  </div>
+
+  <div class="card"><div class="section-title">与 ${esc(p.name)} 的 Agent 对话 · 每次调用都按能力边界校验并写审计</div>
+    <div class="chat" id="chat"><div class="empty">输入指令，或点下方快捷指令。</div></div>
+    <div class="chips">${chips}</div>
+    <div class="navbar-msg" id="navBar" style="display:none"></div>
+    <div class="composer"><input id="cmd" placeholder="例如：列出待办 / 打开统计页 / 汇总 / 查数据库 SELECT …" onkeydown="if(event.key==='Enter')send()">
+      <button class="btn primary" onclick="send()">发送</button></div>
+    <label class="opt"><input type="checkbox" id="autoNav" ${S.autoNav?'checked':''} onchange="S.autoNav=this.checked"> Agent 请求跳转时自动打开目标页面（取消勾选则只给按钮）</label>
+    <label class="opt"><input type="checkbox" ${S.useModel?'checked':''} onchange="S.useModel=this.checked"> 本次用模型回答（需门户开启总闸且该人模型可用，否则自动降级为规则）</label>
+  </div>`;
+}
+function quick(el){$('cmd').value=el.textContent;send()}
+async function loadMessages(){
+  if(!S.current)return;
+  try{
+    const d=await api('/api/people/'+S.current.id+'/messages?session_id='+encodeURIComponent(S.session));
+    const box=$('chat');if(!box)return;
+    if(!d.messages.length){box.innerHTML='<div class="empty">输入指令，或点下方快捷指令。</div>';return}
+    box.innerHTML=d.messages.map(m=>bubble(m.role,m.content,m.actions)).join('');
+    box.scrollTop=box.scrollHeight;
+  }catch(e){}
+}
+function bubble(role,content,actions){
+  const tags=(actions||[]).map(a=>`<span class="tag ${a.denied?'deny':(a.ok?'ok':'')}">${esc(a.tool)} ${a.denied?'已拦截':(a.ok?'✓':'✗')}</span>`).join('');
+  return `<div class="msg ${role==='user'?'user':'agent'}"><div class="who">${role==='user'?'你':esc((S.current||{}).name+' 的 Agent')}</div>${esc(content)}
+    ${tags?'<div class="actions-mini">'+tags+'</div>':''}</div>`;
+}
+function appendMsg(role,content,actions){
+  const box=$('chat');if(!box)return;
+  if(box.querySelector('.empty'))box.innerHTML='';
+  const d=document.createElement('div');d.innerHTML=bubble(role,content,actions);
+  box.appendChild(d.firstElementChild);box.scrollTop=box.scrollHeight;
+}
+async function send(){
+  const input=$('cmd'),text=(input.value||'').trim();
+  if(!text||!S.current)return;
+  input.value='';appendMsg('user',text,[]);
+  const btn=document.querySelector('.composer .btn');if(btn)btn.disabled=true;
+  try{
+    const r=await post('/api/people/'+S.current.id+'/chat',
+      {message:text,session_id:S.session,use_llm:S.useModel?true:null});
+    appendMsg('assistant',r.reply,r.actions);
+    showNav(r.navigation,r.denied);
+  }catch(e){appendMsg('assistant','请求失败：'+e.message,[])}
+  finally{if(btn)btn.disabled=false;input.focus()}
+}
+function showNav(nav,denied){
+  const bar=$('navBar');if(!bar)return;
+  bar.style.display='none';bar.className='navbar-msg';
+  if(S.navTimer){clearTimeout(S.navTimer);S.navTimer=null}
+  if(nav&&nav.allowed){
+    bar.innerHTML=`<span>🔗 Agent 请求跳转：<b>${esc(nav.label)}</b> <code>${esc(nav.url)}</code></span>
+      <button class="btn sm" onclick="go('${esc(nav.url)}')">立即打开</button>
+      ${nav.auto?'<button class="btn sm" onclick="cancelNav()">留在本页</button>':''}`;
+    bar.style.display='flex';
+    if(nav.auto&&S.autoNav)S.navTimer=setTimeout(()=>go(nav.url),1600);
+  }else if(nav&&!nav.allowed){
+    bar.classList.add('denied');
+    bar.innerHTML=`<span>⛔ 已拦截越权跳转：<b>${esc(nav.label)}</b>　${esc((denied[0]||{}).reason||'该角色无此页面权限')}</span>`;
+    bar.style.display='flex';
+  }else if(denied&&denied.length){
+    bar.classList.add('denied');
+    bar.innerHTML=`<span>⛔ 已拦截 ${denied.length} 个越权请求：${esc(denied[0].reason)}</span>`;
+    bar.style.display='flex';
+  }
+}
+function cancelNav(){if(S.navTimer)clearTimeout(S.navTimer);S.navTimer=null;toast('已取消自动跳转')}
+
+/* ---------------- 群讨论：多角色 · 多模型 · 轮流发言 ---------------- */
+async function loadGroups(){
+  try{
+    const d=await api('/api/discussions');
+    S.groups=d.groups||[];S.groupPeople=d.people||[];S.groupModes=d.modes||[];
+    S.groupLlmAllowed=!!d.llm_allowed;
+  }catch(e){}
+}
+function groupMemberOptions(){
+  const list=(S.groupPeople||[]).filter(p=>p.enabled);
+  if(!list.length)return '<div style="font-size:11px;color:var(--muted)">还没有人员，请先在「人员」里新增或重新分析材料。</div>';
+  return list.map(p=>`<label class="opt" style="align-items:flex-start;margin-top:6px">
+    <input type="checkbox" class="gm" value="${esc(p.id)}" checked>
+    <span style="flex:1"><b>${esc(p.name)}</b> <span class="pill">${esc(p.role_name)}</span>
+      <span class="pill ${p.model_ready?'ok':'warn'}">${esc(p.model||'默认模型')}${p.model_ready?'':' · 离线'}</span></span>
+    </label>`).join('');
+}
+function groupListHtml(){
+  if(!(S.groups||[]).length)return '<div class="empty" style="padding:18px">还没有群。用上面的表单建一个。</div>';
+  return S.groups.map(x=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap">
+    <button class="btn sm" onclick="selectGroup(${x.id})">${esc((x.topic||'').slice(0,42))}</button>
+    <span class="pill ${x.status==='open'?'ok':'warn'}">${x.status==='open'?'进行中':'已结束'}</span>
+    <span class="pill">${esc(x.mode_label)}</span>
+    <span style="font-size:11px;color:var(--muted)">${x.current_round}/${x.max_rounds} 轮 · ${x.message_count} 条 · ${x.member_count} 人</span>
+    <button class="btn sm" style="margin-left:auto" onclick="delGroup(${x.id})">删除</button>
+  </div>`).join('');
+}
+function mediationCardHtml(m){
+  const p=m.payload||{};
+  const pos=(p.positions||[]).map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">
+    <b>${esc(x.person||'')}</b> <span class="pill">${esc(x.role||'')}</span>
+    <div style="font-size:12px;margin-top:3px">${esc(x.claim||'')}</div>
+    ${x.evidence?`<div style="font-size:10px;color:var(--muted);margin-top:2px">${esc(x.evidence)}</div>`:''}
+  </div>`).join('')||'<div style="font-size:11px;color:var(--muted);padding:8px 0">（暂无发言记录）</div>';
+  const div=(p.divergences||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const opts=(p.options||[]).map(o=>`<div style="border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:7px">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <b>${esc(o.label||o.key)}</b><span class="pill">${esc(o.key)}</span>
+      <button class="btn primary sm" style="margin-left:auto" onclick="decide('${esc(o.key)}')">采纳此方案</button>
+    </div>
+    ${o.pros?`<div style="font-size:11px;color:var(--ok);margin-top:4px">＋ ${esc(o.pros)}</div>`:''}
+    ${o.cons?`<div style="font-size:11px;color:var(--danger);margin-top:2px">－ ${esc(o.cons)}</div>`:''}
+  </div>`).join('');
+  return `<div class="msg agent" style="max-width:100%;background:#f7f5ff;border-color:#d8d0f7">
+    <div class="who"><span class="pill brand">调解卡</span> ${esc(m.speaker||'主持人')} · ${esc(m.model||'')} · ${p.source==='model'?'模型归纳':'离线规则'}</div>
+    <div style="font-size:12px;font-weight:600;margin-bottom:4px">各方主张</div>${pos}
+    ${div?`<div style="font-size:12px;font-weight:600;margin:10px 0 4px">分歧点</div><ul style="font-size:11px;margin:0;padding-left:18px">${div}</ul>`:''}
+    <div style="font-size:12px;font-weight:600;margin:10px 0 4px">可选结论 · 点选即拍板</div>${opts}
+    ${p.recommendation?`<div style="font-size:11px;color:var(--muted);margin-top:9px">建议：${esc(p.recommendation)}</div>`:''}
+  </div>`;
+}
+function verdictHtml(m){
+  const p=m.payload||{},o=p.option||{};
+  return `<div class="msg agent" style="max-width:100%;background:#eaf7ee;border-color:#b8e0c4">
+    <div class="who"><span class="pill ok">人工裁决</span> ${esc(m.speaker||'人工')} · 第 ${m.round} 轮</div>
+    <b>${esc(o.label||m.content)}</b>
+    ${p.note?`<div style="font-size:11px;color:var(--muted);margin-top:4px">备注：${esc(p.note)}</div>`:''}
+    <div style="font-size:10px;color:var(--muted);margin-top:4px">群已结束，结论以此为准</div>
+  </div>`;
+}
+function groupTraceHtml(m){
+  const p=m.payload;if(!p||!p.tools||!p.tools.length)return '';
+  const rows=p.tools.map(t=>`<div style="padding:3px 0;border-bottom:1px solid var(--line)">
+    <span style="color:${t.ok?'#16a34a':(t.denied?'#dc2626':'#d97706')}">${t.ok?'✓':(t.denied?'⛔':'✗')}</span>
+    <b>${esc(t.tool)}</b><div style="color:var(--muted);font-size:11px;white-space:pre-wrap">${esc(t.output||'')}</div></div>`).join('');
+  return `<details style="margin-top:7px;font-size:12px"><summary style="cursor:pointer;color:var(--muted)">思考过程 · ${p.tool_count||p.tools.length} 次工具调用${p.mode?' · '+esc(p.mode):''}${(p.error||p.needs_attention)?' · ⚠ 需介入':''}</summary>
+    <div style="margin-top:6px;padding:7px;background:var(--bg);border:1px solid var(--line);border-radius:6px">${rows}</div></details>`;
+}
+function groupBubble(m){
+  if(m.kind==='mediation')return mediationCardHtml(m);
+  if(m.kind==='verdict')return verdictHtml(m);
+  if(m.kind==='thinking'){
+    return `<div class="msg agent" style="background:#f5f3ff;border-color:#ddd6fe;opacity:.9">
+      <div class="who"><span class="pill">思索</span> ${esc(m.speaker||'Agent')} · ${esc(m.role_name||'')} · 第 ${m.round} 轮</div>
+      <div style="color:#7c3aed">${m.payload&&m.payload.status==='done'?'已完成思考':'◌ 正在思考 / 调用工具中…'}</div></div>`;
+  }
+  const p=m.payload||{},attn=!!p.needs_attention;
+  const important=['host','personal','summary','system','user'].includes(m.kind);
+  const label={speech:'发言',host:'主持',reply:'回应',personal:'个人总结',pass:'弃权',summary:'总结',system:'系统',user:'话题'}[m.kind]||m.kind;
+  const who=m.kind==='user'
+    ? `${esc(m.speaker||'我')} · 第 ${m.round} 轮`
+    : `${esc(m.speaker||'系统')} · ${esc(m.role_name||label)} · ${esc(m.model||'离线规则')} · 第 ${m.round} 轮`;
+  const style=attn?'background:#fff7ed;border-color:#fcd34d;border-left:3px solid #f59e0b'
+    :(m.kind==='user'?'background:#fff7ed;border-color:#fed7aa':((m.kind==='summary'||m.kind==='personal')?'background:#ecfdf5;border-color:#a7f3d0;border-left:3px solid #10b981':(m.kind==='system'?'background:#fef2f2;border-color:#fecaca':(important?'background:#eef2ff;border-color:#c7d2fe':(m.kind==='pass'?'opacity:.62':'')))));
+  const tag=attn?'<span class="pill warn" style="margin-left:5px">待人工介入</span>':'';
+  let why='';
+  if(attn){why=p.reason||p.error||((p.llm&&p.llm.enabled&&!p.llm.ready)?('模型不可用：'+(p.llm.why||'未配置')):'模型报错或降级（详见思考过程）');}
+  const body=m.kind==='user'?`<div class="g-body">${esc(m.content)}</div>`:`<div class="g-body md">${mdLite(m.content)}</div>`;
+  const attnHint=m.kind==='summary'
+    ? ' — 主持人模型未正常返回，已用本轮发言离线兜底总结；修复配置后可点「重新总结」。'
+    : (m.kind==='personal'
+      ? ' — 该成员模型未正常返回，已用本人发言生成边界总结；修复配置后可再推进一轮。'
+      : ' — 该成员本轮未正常发言，其他成员继续；修复配置后可再推进一轮。');
+  const attnHtml=attn?`<div class="g-attention"><b>⚠ 待人工介入</b> · ${esc(String(why).slice(0,120))}<span style="opacity:.8">${attnHint}</span></div>`:'';
+  return `<div class="msg agent" style="${style}"><div class="who"><span class="pill ${important?'brand':''}">${esc(label)}</span>${tag} ${who}</div>${body}${attnHtml}${groupTraceHtml(m)}</div>`;
+}
+function groupRoomHtml(g){
+  const ms=S.currentGroupMembers||[];
+  return `<div class="card" id="gRoom"><div class="hero"><div class="hero-main">
+    <h2>${esc(g.topic)} <span class="pill ${g.status==='open'?'ok':'warn'}">${g.status==='open'?'进行中':'已结束'}</span></h2>
+    <div class="meta">${esc(g.mode_label)} · 第 ${g.current_round}/${g.max_rounds} 轮 · 创建于 ${esc((g.created_at||'').replace('T',' ').slice(0,16))}</div>
+    <div class="pages" style="margin-top:8px">${ms.map(m=>`<span class="page-btn" style="cursor:default">${esc(m.name)} · ${esc(m.role_name)} <b>${esc(m.model||'离线')}</b></span>`).join('')}</div>
+    </div>
+    <div style="display:flex;gap:6px;margin-left:auto;flex-wrap:wrap">
+      <button class="btn primary sm" onclick="stepGroup()" ${g.status==='closed'?'disabled':''}>▶ 推进一轮</button>
+      <button class="btn sm" onclick="genMediation()">◇ 生成调解卡</button>
+      <button class="btn sm" onclick="summaryGroup()">↻ 重新总结</button>
+      <button class="btn sm" onclick="toggleGroupStatus()">${g.status==='open'?'结束':'重开'}</button>
+    </div></div>
+    <div id="gProgress" style="display:none;margin-top:10px;padding:9px 12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:7px;color:#6d28d9;font-size:13px">◌ 讨论进行中…</div>
+    <div style="margin-top:10px">
+      <textarea id="gTopicInput" rows="3" placeholder="输入话题 / 追问：可粘贴截图、拖入文件，Ctrl+Enter 发送话题"
+        style="width:100%;min-height:72px;resize:vertical;box-sizing:border-box;margin:0"
+        onpaste="topicPaste(event)"
+        ondragover="event.preventDefault();this.classList.add('drop-hot')"
+        ondragleave="this.classList.remove('drop-hot')"
+        ondrop="this.classList.remove('drop-hot');topicDrop(event)"
+        onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();sendGroupTopic()}"
+        ${g.status==='closed'?'disabled':''}></textarea>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <button class="btn sm" onclick="pickTopicUpload()" ${g.status==='closed'?'disabled':''}>＋ 图片 / 文件</button>
+        <button class="btn primary sm" style="margin-left:auto" onclick="sendGroupTopic()" ${g.status==='closed'?'disabled':''}>发送话题</button>
+        <span class="hint" style="margin:0">贴图/传文件会写进话题；图片供人看，文档可被引擎检索</span>
+        <span class="hint" style="margin:0;color:#9aa7b8">Ctrl+Enter 发送</span>
+      </div>
+    </div>
+    <div class="chat" id="gChat" style="margin-top:10px;min-height:160px"><div class="empty">在上方输入话题，然后点「推进一轮」；组内可追问澄清，每人形成边界总结后再由主持人收口。</div></div>
+    <div class="navbar-msg" id="gNote" style="display:none"></div>
+  </div>`;
+}
+async function sendGroupTopic(){
+  const g=S.currentGroup;if(!g)return;
+  const el=$('gTopicInput'),content=(el.value||'').trim();
+  if(!content){toast('请先输入话题');return}
+  try{
+    const d=await post('/api/discussions/'+g.id+'/topic',{content});
+    el.value='';S.currentGroup=d.group;
+    if(d.message){
+      const box=$('gChat');if(box){const empty=box.querySelector('.empty');if(empty)empty.remove();
+        box.insertAdjacentHTML('beforeend',groupBubble(d.message))}
+    }
+    toast('话题已发送，开始讨论…');
+    await stepGroup();  // 发完话题自动推进一轮
+  }catch(e){toast('发送话题失败：'+e.message)}
+}
+function renderGroup(){
+  const box=$('tabGroup');if(!box)return;
+  const people=S.groupPeople||[],modes=S.groupModes||[],g=S.currentGroup;
+  box.innerHTML=`
+  <div class="card"><div class="section-title">分角色群讨论 · 每位成员用自己绑定的模型发言，权限仍按角色边界校验</div>
+    <div class="form">
+      <div class="field full"><label>讨论话题（可选，建群后也能随时输入）</label><input id="gTopic" placeholder="可留空；建群后在群里输入话题更方便"></div>
+      <div class="field"><label>讨论模式</label><select id="gMode">${modes.map(m=>`<option value="${esc(m.key)}">${esc(m.label)}</option>`).join('')}</select></div>
+      <div class="field"><label>轮次上限</label><input id="gRounds" type="number" value="3" min="1" max="20"></div>
+      <div class="field full"><label>主持人（点名模式负责引导，每轮结束后自动总结）</label>
+        <select id="gHost">${people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.role_name)}</option>`).join('')}</select></div>
+      <div class="field full"><label>群成员 · 至少 2 人（标签里是当前绑定的模型）</label>
+        <div id="gMembers">${groupMemberOptions()}</div></div>
+      <div class="field full"><button class="btn primary sm" onclick="createGroup()">＋ 建群并开始</button>
+        <span style="font-size:11px;color:var(--muted);margin-left:8px">${S.groupLlmAllowed?'模型总闸已开 · 会真实调用模型':'模型总闸未开 · 全部走离线规则，不产生费用'}</span></div>
+    </div>
+  </div>
+  <div class="card"><div class="section-title">已有群 · ${(S.groups||[]).length} 个</div><div id="gList">${groupListHtml()}</div></div>
+  ${g?groupRoomHtml(g):''}`;
+  if(g)scrollGroup();
+}
+function scrollGroup(){const box=$('gChat');if(box)box.scrollTop=box.scrollHeight}
+function startGroupPoll(){if(S.groupTimer)clearInterval(S.groupTimer);S.groupTimer=setInterval(pollGroup,1100)}
+function stopGroupPoll(){if(S.groupTimer){clearInterval(S.groupTimer);S.groupTimer=null}}
+function renderGroupChat(){
+  const box=$('gChat');if(!box)return;
+  const ms=S.groupMsgs||[];
+  box.innerHTML=ms.length?ms.map(groupBubble).join(''):'<div class="empty">在上方输入话题，然后点「推进一轮」或发话题自动讨论。</div>';
+  scrollGroup();
+}
+async function pollGroup(){
+  const g=S.currentGroup;if(!g)return;
+  try{
+    const d=await api(`/api/discussions/${g.id}/messages?after=0&limit=200`);
+    const msgs=d.messages||[];
+    const map=new Map((S.groupMsgs||[]).map(m=>[m.id,m]));
+    let changed=false;
+    msgs.forEach(m=>{const old=map.get(m.id);if(!old||old.kind!==m.kind||old.content!==m.content||JSON.stringify(old.payload)!==JSON.stringify(m.payload)){map.set(m.id,m);changed=true}});
+    S.groupMsgs=[...map.values()].sort((a,b)=>a.id-b.id);
+    S.groupSeq=S.groupMsgs.reduce((a,m)=>Math.max(a,m.id),0);
+    if(changed||msgs.length)renderGroupChat();
+    if(d.group)S.currentGroup=d.group;
+    updateGroupHead();
+  }catch(e){}
+}
+function updateGroupHead(){
+  const g=S.currentGroup,room=$('gRoom');if(!g||!room)return;
+  const pill=room.querySelector('.hero h2 .pill');
+  if(pill){pill.textContent=g.status==='open'?'进行中':'已结束';pill.className='pill '+(g.status==='open'?'ok':'warn')}
+  const meta=room.querySelector('.hero .meta');
+  if(meta)meta.textContent=`${g.mode_label} · 第 ${g.current_round}/${g.max_rounds} 轮`;
+  const btn=room.querySelector('button[onclick="stepGroup()"]');if(btn)btn.disabled=g.status==='closed';
+}
+async function selectGroup(gid){
+  try{
+    const d=await api('/api/discussions/'+gid);
+    S.currentGroup=d.group;S.currentGroupMembers=d.members||[];
+    const msgs=d.messages||[];
+    S.groupMsgs=msgs;
+    S.groupSeq=msgs.reduce((a,m)=>Math.max(a,m.id),0);
+    renderGroup();
+    renderGroupChat();
+  }catch(e){toast('读取群失败：'+e.message)}
+}
+async function createGroup(){
+  const topic=($('gTopic').value||'').trim();
+  const members=[...document.querySelectorAll('.gm:checked')].map(x=>x.value);
+  if(members.length<2){toast('至少选 2 位成员');return}
+  try{
+    const d=await post('/api/discussions',{topic,members,
+      host_pid:$('gHost').value,mode:$('gMode').value,max_rounds:Number($('gRounds').value||3)});
+    S.groups=d.groups||[];S.groupPeople=d.people||[];
+    toast('群已建立');await selectGroup(d.group.id);
+  }catch(e){toast('建群失败：'+e.message)}
+}
+function setGroupBusy(on,msg){
+  S.groupBusy=on;
+  const tip=$('gProgress');
+  if(tip){tip.style.display=on?'block':'none';if(msg)tip.textContent=msg}
+  const btn=document.querySelector('button[onclick="stepGroup()"]');
+  if(btn){btn.disabled=on||(S.currentGroup&&S.currentGroup.status==='closed');btn.textContent=on?'◌ 讨论进行中…':'▶ 推进一轮'}
+}
+async function stepGroup(){
+  const g=S.currentGroup;if(!g||S.groupBusy)return;
+  setGroupBusy(true,'◌ 讨论进行中：成员发言 → 组内追问澄清 → 每人形成边界总结 → 主持人收口，通常需要 60～150 秒，请稍候…');
+  try{
+    const d=await post('/api/discussions/'+g.id+'/step',{});
+    await selectGroup(g.id);
+    if(d.note)toast(d.note);
+  }catch(e){toast('推进失败：'+e.message)}
+  finally{setGroupBusy(false)}
+}
+async function summaryGroup(){
+  const g=S.currentGroup;if(!g||S.groupBusy)return;
+  S.groupBusy=true;
+  try{
+    await post('/api/discussions/'+g.id+'/summary',{});
+    await selectGroup(g.id);toast('已重新生成主持人总结');
+  }catch(e){toast('总结失败：'+e.message)}
+  finally{S.groupBusy=false}
+}
+async function genMediation(){
+  const g=S.currentGroup;if(!g||S.groupBusy)return;
+  S.groupBusy=true;
+  try{
+    await post('/api/discussions/'+g.id+'/mediation',{});
+    await selectGroup(g.id);toast('调解卡已生成，点选一个方案即可拍板');
+  }catch(e){toast('生成失败：'+e.message)}
+  finally{S.groupBusy=false}
+}
+async function decide(key){
+  const g=S.currentGroup;if(!g)return;
+  if(!confirm('确认采纳这个方案并结束讨论？'))return;
+  try{
+    await post('/api/discussions/'+g.id+'/verdict',{key});
+    await selectGroup(g.id);toast('已记录人工结论，讨论结束');
+  }catch(e){toast('裁决失败：'+e.message)}
+}
+async function toggleGroupStatus(){
+  const g=S.currentGroup;if(!g)return;
+  try{
+    const d=await api('/api/discussions/'+g.id,{method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({status:g.status==='open'?'closed':'open'})});
+    S.currentGroup=d.group;
+    const i=S.groups.findIndex(x=>x.id===g.id);if(i>=0)S.groups[i]=d.group;
+    updateGroupHead();renderGroup();
+  }catch(e){toast('状态更新失败：'+e.message)}
+}
+async function delGroup(gid){
+  if(!confirm('删除这个群及全部发言记录？'))return;
+  try{
+    await api('/api/discussions/'+gid,{method:'DELETE'});
+    if(S.currentGroup&&S.currentGroup.id===gid)S.currentGroup=null;
+    const d=await api('/api/discussions');S.groups=d.groups||[];
+    renderGroup();toast('已删除');
+  }catch(e){toast('删除失败：'+e.message)}
+}
+async function renderMatrix(){
+  let d;
+  try{d=await api('/api/roles/matrix')}catch(e){$('tabMatrix').innerHTML='<div class="card empty">'+esc(e.message)+'</div>';return}
+  const pages=d.pages;
+  const head=pages.map(p=>`<th>${esc(p.label)}</th>`).join('');
+  const rows=d.rows.map(r=>`<tr><td><b>${esc(r.name)}</b><br><span style="font-size:10px;color:var(--muted)">${esc(r.role_name)} · ${esc(r.department)}</span></td>
+    <td style="font-size:11px">${esc(r.scope)}</td>
+    ${pages.map(p=>`<td class="${r.pages.includes(p.key)?'yes':'no'}">${r.pages.includes(p.key)?'✓':'—'}</td>`).join('')}
+    <td>${r.tools_count}</td></tr>`).join('');
+  $('tabMatrix').innerHTML=`<div class="card">
+    <div class="section-title">人 × 页面能力矩阵 · ${d.rows.length} 人 / ${pages.length} 个页面 · 生成于 ${esc(d.generated_at)}</div>
+    <div style="overflow:auto"><table class="tbl"><thead><tr><th>人员</th><th>数据范围</th>${head}<th>工具数</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sm" onclick="location.href='/people/print'">A4 打印排版</button>
+      <button class="btn sm" onclick="location.href='/api/roles/export?fmt=csv'">导出 CSV</button>
+      <button class="btn sm" onclick="location.href='/api/roles/export?fmt=markdown'">导出 Markdown</button>
+    </div></div>
+    <div class="card"><div class="section-title">角色定义（来自业务需求 · 能力已与代码真实页面/工具取交集）</div>
+    ${d.roles.length?d.roles.map(r=>`<div class="src-card"><div class="ico">◇</div><div><b>${esc(r.name)}</b>
+      <span class="badge b-${esc(r.key)}">${esc(r.key)}</span> <span style="font-size:11px;color:var(--muted)">scope=${esc(r.scope)}</span>
+      <div style="font-size:12px;color:var(--wb-secondary);margin-top:3px">${esc(r.description)}</div></div></div>`).join('')
+      :`<div class="warn">还没有业务需求文档，当前用 ${(S.roleOptions||[]).length} 个内置角色兜底（${(S.roleOptions||[]).map(r=>esc(r.name)).join('、')}）。补 <code>materials/business.md</code> 后重新分析可换成自定义角色。</div>`}</div>`;
+}
+function renderMaterials(){
+  const s=S.summary||{};
+  const cards=S.sources.map((x,i)=>`<div class="src-card"><div class="ico">${['▤','⌘','▦'][i]||'·'}</div>
+    <div><b>${esc(x.type)}</b> <span class="tag ${x.ok?'ok':'deny'}">${x.ok?'已接入':'缺失'}</span>
+    <div style="font-size:12px;color:var(--wb-secondary)">${esc(x.detail)}</div><code>${esc(x.path)}</code></div></div>`).join('');
+  const roleList=(S.roles&&S.roles.length)?S.roles:(S.roleOptions||[]);
+  const roleRows=roleList.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.key)}</td><td>${esc(r.scope)}</td>
+    <td>${(r.pages||[]).length} 页 / ${(r.tools||[]).length} 工具</td><td style="font-size:11px">${esc(r.description||'内置兜底角色')}</td></tr>`).join('');
+  $('tabMaterials').innerHTML=`
+    ${(S.warnings||[]).map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join('')}
+    <div class="card"><div class="section-title">三份输入材料 · 替换后点「重新分析材料」即可重建全部人员与 Agent</div>${cards}
+    <div style="font-size:12px;color:var(--wb-secondary);margin-top:8px">
+      业务需求里 <b>${s.people_from_doc||0}</b> 人，数据库里发现 <b>${s.people_from_db||0}</b> 人，合并后 <b>${s.people_union||0}</b> 人；
+      代码扫描到 <b>${s.pages||0}</b> 个可用页面、<b>${s.tools||0}</b> 个已注册工具；数据库 <b>${s.tables||0}</b> 张表。
+      上次分析：${esc(S.last&&S.last.ts||'—')}</div></div>
+    <div class="card"><div class="section-title">角色与能力来源</div>
+      <table class="tbl"><thead><tr><th>角色</th><th>key</th><th>数据范围</th><th>解析能力</th><th>职责</th></tr></thead><tbody>${roleRows}</tbody></table></div>
+    <div class="card"><div class="section-title">页面清单（业务需求 ∩ 真实代码路由）</div>
+      <div class="pages">${S.pages.map(p=>`<span class="chip" title="${esc(p.url)}">${p.available?'✓':'✗'} ${esc(p.label)} · ${esc(p.key)}</span>`).join('')}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px">
+      换真实材料只需：① 替换 <code>materials/business.md</code>；② 设置 <code>WORKBENCH_CODE_ROOT</code> 指向你的代码；
+      ③ 设置 <code>WORKBENCH_EXTERNAL_DB_URL</code> 连接业务库。然后重新分析，人员、能力、页面跳转与每人 Agent 会自动重建。</div></div>`;
+}
+async function reanalyze(){
+  toast('正在重新分析三份材料…');
+  try{
+    const r=await post('/api/people/analyze?force=true');
+    toast('已重建 '+r.people_count+' 位人员的 Agent');
+    await boot();
+  }catch(e){toast('分析失败：'+e.message)}
+}
+
+/* ================= 门户设置：模型 / 规则 / 人员 ================= */
+function openDrawer(tab){
+  S.dtab=tab||S.dtab;
+  $('drawer').classList.add('on');$('mask').classList.add('on');
+  setDrawerTab(S.dtab);
+}
+function closeDrawer(){
+  $('drawer').classList.remove('on');$('mask').classList.remove('on');
+  S.modelEditing='';S.editPid='';
+}
+function setDrawerTab(tab){
+  S.dtab=tab;
+  document.querySelectorAll('.dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.dtab===tab));
+  $('drawerTitle').textContent='门户设置 · '+({model:'模型配置',wave:'波次模型',rule:'组内规则',skill:'角色技能',person:'人员管理'}[tab]||tab);
+  if(tab==='model')renderModelPanel();
+  else if(tab==='wave')renderWavePanel();
+  else if(tab==='rule')renderRulePanel();
+  else if(tab==='skill')renderSkillPanel();
+  else renderPersonPanel();
+}
+
+/* ---------- 模型 ---------- */
+function field(id,label,value,opts){
+  const o=opts||{};
+  if(o.type==='select'){
+    return `<div class="field ${o.full?'full':''}"><label>${label}</label>
+      <select id="${id}">${o.options.map(x=>`<option value="${esc(x.value)}" ${String(x.value)===String(value)?'selected':''}>${esc(x.label)}</option>`).join('')}</select>
+      ${o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`;
+  }
+  if(o.type==='textarea'){
+    return `<div class="field ${o.full?'full':''}"><label>${label}</label>
+      <textarea id="${id}" placeholder="${esc(o.placeholder||'')}">${esc(value||'')}</textarea>
+      ${o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`;
+  }
+  if(o.type==='check'){
+    return `<div class="field ${o.full?'full':''}"><label>&nbsp;</label>
+      <label style="display:flex;gap:7px;align-items:center;font-size:12px;color:var(--wb-secondary)">
+      <input type="checkbox" id="${id}" ${value?'checked':''} style="width:15px;height:15px"> ${esc(o.text||'')}</label></div>`;
+  }
+  return `<div class="field ${o.full?'full':''}"><label>${label}</label>
+    <input id="${id}" type="${o.type||'text'}" value="${esc(value==null?'':value)}"
+      placeholder="${esc(o.placeholder||'')}" ${o.readonly?'readonly':''}>
+    ${o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`;
+}
+function val(id){const e=$(id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):''}
+
+function renderModelPanel(){
+  const list=S.models||[];
+  const editing=list.find(m=>m.key===S.modelEditing);
+  $('drawerBody').innerHTML=`
+  <div class="switch"><div><b>允许人员 Agent 调用模型</b>
+    <div class="sub">总闸关闭时所有人只用离线规则，不产生任何 API 费用；个人设置无法越过这个开关。</div></div>
+    <input type="checkbox" ${S.llmAllowed?'checked':''} onchange="toggleLlm(this.checked)"></div>
+  <div class="mini-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">已配置 ${list.length} 个 · 可用 ${(S.modelSummary||{}).ready||0} 个 · 模型按「默认 → 别人绑定」的顺序生效
+    <button class="btn sm" style="margin-left:auto" onclick="newModel()">＋ 新增模型</button></div>
+  ${list.length?`<table class="tbl"><thead><tr><th>默认</th><th>名称</th><th>模型</th><th>端点</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  ${list.map(m=>`<tr>
+    <td>${m.is_default?'★':'—'}</td>
+    <td><b>${esc(m.name)}</b><br><span class="pill">${esc(m.key)}</span><br>
+      <span style="font-size:10px;color:var(--muted)">${esc(m.source==='env'?'.env 只读':(m.note||'本地配置'))}</span></td>
+    <td>${esc(m.model)}<br><span style="font-size:10px;color:var(--muted)">t=${m.temperature} / ${m.max_turns} 轮</span></td>
+    <td style="font-size:11px;color:var(--muted);word-break:break-all">${esc(m.base_url||'默认端点')}</td>
+    <td><span class="pill ${m.ready?'ok':'bad'}">${m.ready?'可用':'不可用'}</span>
+      <div style="font-size:10px;color:var(--muted);margin-top:3px">${esc(m.ready?(m.api_key_masked||''):(m.why||''))}</div></td>
+    <td><div class="row-actions">
+      ${m.editable?`<button class="btn sm" onclick="editModel('${esc(m.key)}')">编辑</button>`:''}
+      ${m.is_default?'':`<button class="btn sm" onclick="setDefaultModel('${esc(m.key)}')">设默认</button>`}
+      <button class="btn sm" onclick="probeModel('${esc(m.key)}')">测试</button>
+      ${m.editable?`<button class="btn sm" onclick="delModel('${esc(m.key)}')">删除</button>`:''}
+    </div></td></tr>`).join('')}</tbody></table>`
+    :'<div class="empty" style="padding:18px">还没有配置模型。用下面的表单新增，或继续用 .env 里的默认配置。</div>'}
+  <div class="mini-title">${editing?'编辑模型：'+esc(editing.key):'新增模型'}</div>
+  <div class="form">
+    ${field('mKey','标识（小写字母/数字/短横线）',editing?editing.key:'',{placeholder:'deepseek',readonly:!!editing})}
+    ${field('mName','显示名',editing?editing.name:'',{placeholder:'DeepSeek V3'})}
+    ${field('mModel','模型名',editing?editing.model:'',{placeholder:'deepseek-chat'})}
+    ${field('mBase','Base URL',editing?editing.base_url:'',{placeholder:'https://api.deepseek.com',hint:'OpenAI 兼容端点，留空用官方默认'})}
+    ${field('mApiKey','API Key', '',{type:'password',full:true,
+      placeholder:editing?'留空表示不修改已保存的 Key':'sk-…（只存本地配置文件）'})}
+    ${field('mTemp','温度',editing?editing.temperature:0.2,{type:'number'})}
+    ${field('mTurns','最多轮次',editing?editing.max_turns:6,{type:'number'})}
+    ${field('mNote','备注',editing?editing.note:'',{full:true,placeholder:'谁在用、额度、备注'})}
+    ${field('mDefault','设为默认模型',editing?!!editing.is_default:list.length===0,{type:'check',text:'不指定模型时优先用它'})}
+    <div id="modelErr" class="warn" style="margin:2px 0 4px;display:none"></div>
+    <div class="field full" style="display:flex;gap:8px">
+      <button class="btn primary sm" onclick="saveModel()">${editing?'保存修改':'新增模型'}</button>
+      ${editing?'<button class="btn sm" onclick="S.modelEditing=\'\';renderModelPanel()">取消编辑</button>':''}
+      <button class="btn sm" onclick="location.reload()">刷新</button>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:10px;font-size:11px;color:var(--muted)">
+    「测试」会向该端点发一次极小的补全请求（几个 token），用于确认 Key 与网络可用。
+    .env 里的配置是只读条目：想改就「编辑」后另存为新的模型标识。<br>
+    各阶段的模型在
+    <a href="javascript:void(0)" onclick="setDrawerTab('wave')">「波次」标签</a>
+    里配置（规划 / 决策 / 检索 / 执行 / 总结 / 评审）。${S.modelFile?`<br>模型配置（含 Key、默认模型、波次、门户开关）持久化在本地配置文件：<code style="font-size:11px;background:var(--bg);padding:2px 6px;border-radius:4px">${esc(S.modelFile)}</code>`:''}</div>`;
+}
+async function toggleLlm(v){
+  try{await post('/api/models/llm-allowed',{enabled:v});S.llmAllowed=v;
+    toast(v?'已允许人员 Agent 调用模型':'已关闭模型调用，全部走离线规则');
+    await refreshModels();
+  }catch(e){toast('设置失败：'+e.message)}
+}
+async function refreshModels(){
+  const d=await api('/api/models');
+  S.models=d.models;S.modelSummary=d.summary;S.llmAllowed=!!d.llm_allowed;S.modelFile=d.config_file||'';
+  try{const w=await api('/api/models/waves');S.waves=w.waves;}catch(e){S.waves=[];}
+}
+async function renderWavePanel(){
+  if(!S.waves||!S.models){
+    $('drawerBody').innerHTML='<div class="empty" style="padding:18px">正在读取波次配置…</div>';
+    try{await refreshModels();}
+    catch(e){$('drawerBody').innerHTML='<div class="empty" style="padding:18px">加载失败：'+esc(e.message)+'</div>';return;}
+    if(S.dtab!=='wave')return;
+  }
+  const waves=S.waves||[];
+  const usable=(S.models||[]).filter(m=>m.ready);
+  const def=(S.models||[]).find(m=>m.is_default);
+  const hints={'规划':'拆步骤、定工具与交付物','决策':'审批放行与方案选择，拿不准才转人工',
+    '检索':'查库、查代码、搜网页','执行':'主 agent、子任务与测试运行',
+    '总结':'子任务摘要、运行报告','评审':'结果复核与放行意见'};
+  // 已配置但当前不可用的模型也要留在选项里，否则下拉会误显示成「跟随默认」。
+  const optsFor=w=>{
+    const opts=usable.slice();
+    if(w.key&&!opts.some(m=>m.key===w.key))
+      opts.push({key:w.key,name:w.key,model:w.model||'不可用',ready:false});
+    return opts.map(m=>`<option value="${esc(m.key)}" ${w.key===m.key?'selected':''}>${esc(m.name)} · ${esc(m.model)}${m.ready?'':' · 不可用'}</option>`).join('');
+  };
+  $('drawerBody').innerHTML=`
+  <div class="switch"><div><b>波次模型</b>
+    <div class="sub">六个阶段各指定一个模型；留空跟随默认模型${def?'（'+esc(def.name)+' · '+esc(def.model)+'）':''}。改完即时生效，正在运行的任务下一个阶段也会用新值。</div></div></div>
+  <div class="mini-title">规划 / 决策 / 检索 / 执行 / 总结 / 评审</div>
+  <div class="form">
+    ${waves.map(w=>`<div class="field"><label><span class="pill">${esc(w.label)}</span>
+      <span style="font-size:11px;color:var(--muted);margin-left:4px">${esc(w.wave)}</span></label>
+      <select onchange="saveWave('${esc(w.wave)}', this.value)">
+        <option value="">跟随默认模型${def?'（'+esc(def.model)+'）':''}</option>
+        ${optsFor(w)}
+      </select>
+      <div class="hint">${esc(hints[w.label]||'')} · 当前生效：${esc(w.model||'—')}${w.ready?'':'（不可用）'}</div></div>`).join('')}
+  </div>
+  ${usable.length?'':'<div class="warn">没有可用模型：请先在「模型」标签里配置并测试通过。</div>'}
+  <div class="hint" style="margin-top:10px;font-size:11px;color:var(--muted)">
+    波次只影响对应阶段，其他阶段与默认模型不变；审批先由「决策」模型判断，超时或没把握才转人工。</div>`;
+}
+async function saveWave(wave,key){
+  try{
+    const d=await post('/api/models/waves',{wave,key});
+    S.waves=d.waves;
+    toast(key?('波次 '+wave+' 已改用 '+key):('波次 '+wave+' 已回落默认模型'));
+    if(S.dtab==='wave')renderWavePanel();else renderModelPanel();
+  }catch(e){toast('设置失败：'+e.message);await refreshModels();
+    if(S.dtab==='wave')renderWavePanel();else renderModelPanel();}
+}
+function newModel(){
+  S.modelEditing='';
+  renderModelPanel();
+  const el=$('mKey');
+  if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.focus();}
+}
+function modelError(msg,focusId){
+  const box=$('modelErr');
+  if(box){box.textContent=msg;box.style.display=msg?'block':'none';}
+  if(focusId&&$(focusId))$(focusId).focus();
+  if(msg)toast(msg);
+}
+async function saveModel(){
+  if(S.modelSaving)return;
+  const editing=!!S.modelEditing;
+  const key=val('mKey').toLowerCase(), model=val('mModel');
+  // 与后端同一套规则先在本地拦一层，避免白跑一次 400。
+  if(!key){modelError('标识必填：建议用模型名的英文小写形式，如 deepseek-v3','mKey');return}
+  if(!/^[a-z][a-z0-9_-]{1,23}$/.test(key)){
+    modelError('标识不合规：须以小写字母开头，2–24 位小写字母/数字/下划线/短横线（示例：deepseek-v3）','mKey');return}
+  if(key==='env'){modelError('「env」是 .env 兜底条目的保留标识，请换一个','mKey');return}
+  if(!model){modelError('模型名必填，例如 deepseek-chat、gpt-4o-mini','mModel');return}
+  const body={key,name:val('mName')||key,model,
+    base_url:val('mBase'),api_key:val('mApiKey'),temperature:Number(val('mTemp')||0.2),
+    max_turns:Number(val('mTurns')||6),note:val('mNote'),is_default:val('mDefault'),enabled:true};
+  modelError('');
+  S.modelSaving=true;
+  try{
+    if(editing)await api('/api/models/'+encodeURIComponent(S.modelEditing),
+      {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    else await post('/api/models',body);
+    toast('已保存模型 '+body.key);
+    S.modelEditing='';await refreshModels();renderModelPanel();
+  }catch(e){
+    // 服务端 400 的原因（标识不合规 / 保留标识 / 缺模型名）直接贴在表单里，方便对照修改。
+    modelError('保存失败：'+e.message,/标识|env/.test(e.message)?'mKey':'mModel');
+  }finally{S.modelSaving=false}
+}
+function editModel(key){S.modelEditing=key;renderModelPanel()}
+async function setDefaultModel(key){
+  try{await post('/api/models/'+encodeURIComponent(key)+'/default');toast('默认模型已切换');
+    await refreshModels();renderModelPanel()}catch(e){toast('失败：'+e.message)}
+}
+async function probeModel(key){
+  toast('正在测试 '+key+' …');
+  try{
+    const r=await post('/api/models/'+encodeURIComponent(key)+'/probe');
+    if(r.ok)toast('连通正常：'+r.model+' → '+(r.reply||'ok'));
+    else toast('连不通：'+(r.error||'未知错误'));
+  }catch(e){toast('测试失败：'+e.message)}
+}
+async function delModel(key){
+  if(!confirm('删除模型 '+key+'？绑定它的人员会回到默认模型。'))return;
+  try{await api('/api/models/'+encodeURIComponent(key),{method:'DELETE'});
+    toast('已删除');await refreshModels();renderModelPanel()}catch(e){toast('删除失败：'+e.message)}
+}
+
+/* ---------- 角色技能：给角色配置技能，人员 Agent 运行时生效 ---------- */
+async function renderSkillPanel(){
+  let d,sk;
+  try{
+    [d,sk]=await Promise.all([api('/api/role-skills'),api('/api/skills')]);
+  }catch(e){$('drawerBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+  S.roleSkills=d.bindings||[];S.skillsCatalog=sk.skills||[];
+  const roles=d.roles||[];
+  const byRole={};S.roleSkills.forEach(b=>{(byRole[b.role_key]=byRole[b.role_key]||[]).push(b)});
+  const listHtml=roles.map(r=>{
+    const items=byRole[r.key]||[];
+    return `<div class="mini-title">${esc(r.name)}（${esc(r.key)}） · ${items.length} 项</div>`
+      +(items.length?items.map(b=>`<div class="rule-item">
+        <div class="rh"><b>${esc(b.skill_name)}</b><span class="pill">优先级 ${b.priority}</span>
+          <span class="row-actions" style="margin-left:auto">
+            <button class="btn sm" onclick="unbindSkillById(${Number(b.id)})">移除</button></span></div>
+        <p>适用：${esc((b.skill_keywords||[]).slice(0,4).join('、')||'通用')}　产出：${esc(b.skill_output||'按配方')}</p></div>`).join('')
+        :`<div style="font-size:11px;color:var(--muted);margin-bottom:8px">未配置技能</div>`);
+  }).join('')+'<div class="mini-title">其它角色的绑定</div>'
+    +Object.keys(byRole).filter(k=>!roles.some(r=>r.key===k)).map(k=>`<div class="hint" style="margin-bottom:6px">${esc(k)} · ${(byRole[k]).length} 项（角色已不在材料里）</div>`).join('')||'';
+  $('drawerBody').innerHTML=`
+  <div class="switch"><div><b>给角色配置技能</b>
+    <div class="sub">该角色人员的 Agent 运行任务时按配方执行，新建任务自动附加角色技能；只读+安全写照常，写类仍受审批与数据范围约束。</div></div></div>
+  ${listHtml}
+  <div class="mini-title">绑定技能</div>
+  <div class="form">
+    <div class="field"><label>角色</label>
+      <select id="sRole">${roles.map(r=>`<option value="${esc(r.key)}">${esc(r.name)}（${esc(r.key)}）</option>`).join('')||'<option value="">（还没有角色）</option>'}</select></div>
+    <div class="field"><label>技能</label>
+      <select id="sSkill">${S.skillsCatalog.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}（${esc(s.id)}）</option>`).join('')}</select></div>
+    ${field('sPrio','优先级（0-100）',50,{type:'number'})}
+    <div class="field full" style="display:flex;gap:8px">
+      <button class="btn primary sm" onclick="bindSkill()">绑定技能</button>
+      <button class="btn sm" onclick="renderSkillPanel()">刷新</button></div>
+  </div>`;
+}
+async function bindSkill(){
+  const role=val('sRole'),skill_id=val('sSkill'),priority=parseInt(val('sPrio')||'50',10);
+  if(!role){toast('还没有角色');return}
+  try{await post('/api/role-skills',{role,skill_id,priority});toast('已绑定');
+    renderSkillPanel()}catch(e){toast('绑定失败：'+e.message)}
+}
+async function unbindSkillById(rid){
+  // 按整数主键删除：skill_id 来自 skills.manual.md（用户可写），拼进
+  // onclick 字符串会有 JS 逃逸风险，数字主键没有这个问题。
+  if(!Number.isInteger(rid)) return;
+  try{
+    await api('/api/role-skills/'+rid, {method:'DELETE',headers:{'Content-Type':'application/json'}});
+    toast('已移除');renderSkillPanel();
+  }catch(e){toast('移除失败：'+e.message)}
+}
+
+/* ---------- 规则 ---------- */
+async function renderRulePanel(){
+  let d;
+  try{d=await api('/api/rules')}catch(e){$('drawerBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+  S.rules=d.rules||[];
+  S.rulesMeta={roles:d.roles||[],people:d.people||[]};
+  const groups=[['global','全员规则'],['role','角色规则'],['person','个人规则']];
+  const listHtml=groups.map(([scope,label])=>{
+    const items=S.rules.filter(i=>i.scope===scope);
+    if(!items.length)return `<div class="mini-title">${label} · 0 条</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">暂无</div>`;
+    return `<div class="mini-title">${label} · ${items.length} 条</div>`+items.map(i=>`<div class="rule-item ${i.enabled?'':'off'}">
+      <div class="rh"><span class="pill ${scope==='global'?'brand':(scope==='role'?'warn':'ok')}">${esc(i.scope_label)}</span>
+        <b>${esc(i.title||'未命名')}</b>
+        ${i.target?`<span class="pill">${esc(i.target)}</span>`:''}
+        <span class="pill">优先级 ${i.priority}</span>
+        <span class="row-actions" style="margin-left:auto">
+          <button class="btn sm" onclick="toggleRule(${i.id})">${i.enabled?'停用':'启用'}</button>
+          <button class="btn sm" onclick="delRule(${i.id},true)">删除</button></span></div>
+      <p>${esc(i.content)}</p></div>`).join('');
+  }).join('');
+  $('drawerBody').innerHTML=`
+  <div class="switch"><div><b>规则会注入每个人的 Agent 定义</b>
+    <div class="sub">继承顺序：全员 → 角色 → 本人，越靠后优先级越高。规则是文字约束，工具白名单与数据范围仍是硬闸门，改规则不能越权。</div></div></div>
+  ${listHtml}
+  <div class="mini-title">新增规则</div>
+  <div class="form">
+    <div class="field"><label>适用范围</label>
+      <select id="rScope" onchange="syncRuleTarget()">
+        <option value="global">全员</option><option value="role">角色</option><option value="person">本人</option>
+      </select></div>
+    <div class="field" id="rTargetBox"><label>目标</label><div class="hint">全员规则不需要目标</div></div>
+    ${field('rTitle','标题','',{placeholder:'例如：先结论后明细'})}
+    ${field('rPrio','优先级（0-100）',60,{type:'number'})}
+    ${field('rContent','规则内容','',{type:'textarea',full:true,placeholder:'例如：汇总类回答先给一句结论和关键数字，再列明细。'})}
+    <div class="field full" style="display:flex;gap:8px">
+      <button class="btn primary sm" onclick="addRule()">添加规则</button>
+      <button class="btn sm" onclick="location.href='/api/rules/export'">导出 Markdown</button>
+      <button class="btn sm" onclick="renderRulePanel()">刷新</button>
+    </div>
+  </div>`;
+  syncRuleTarget();
+}
+function syncRuleTarget(){
+  const scope=val('rScope'),box=$('rTargetBox');if(!box)return;
+  if(scope==='global'){box.innerHTML='<label>目标</label><div class="hint">全员规则不需要目标</div>';return}
+  if(scope==='role'){
+    box.innerHTML=`<label>角色</label><select id="rTarget">${S.rulesMeta.roles.map(r=>
+      `<option value="${esc(r.key)}">${esc(r.name)}（${esc(r.key)}）</option>`).join('')}</select>`;
+    return;
+  }
+  box.innerHTML=`<label>人员</label><select id="rTarget">${S.rulesMeta.people.map(p=>
+    `<option value="${esc(p.id)}">${esc(p.name)}（${esc(p.role_name)}）</option>`).join('')}</select>`;
+}
+async function addRule(){
+  const scope=val('rScope');
+  const body={scope,target:scope==='global'?'':(val('rTarget')||''),title:val('rTitle'),
+    content:val('rContent'),priority:Number(val('rPrio')||50),enabled:true};
+  if(!body.content){toast('规则内容不能为空');return}
+  try{await post('/api/rules',body);toast('已添加规则');
+    await renderRulePanel();await refreshRulesOnPerson()}catch(e){toast('添加失败：'+e.message)}
+}
+async function toggleRule(id){
+  const i=(S.rules||[]).find(x=>x.id===id);if(!i)return;
+  try{
+    await api('/api/rules/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({scope:i.scope,target:i.target,title:i.title,content:i.content,
+        priority:i.priority,enabled:!i.enabled})});
+    await renderRulePanel();await refreshRulesOnPerson();
+  }catch(e){toast('操作失败：'+e.message)}
+}
+async function delRule(id,fromPanel){
+  if(!confirm('删除这条规则？'))return;
+  try{
+    await api('/api/rules/'+id,{method:'DELETE'});
+    toast('已删除');
+    if(fromPanel)await renderRulePanel();
+    await refreshRulesOnPerson();
+  }catch(e){toast('删除失败：'+e.message)}
+}
+async function addPersonRule(){
+  const p=S.current;if(!p)return;
+  const content=(val('newRuleContent')||'').trim();
+  if(!content){toast('规则内容不能为空');return}
+  try{
+    await post('/api/rules',{scope:'person',target:p.id,title:val('newRuleTitle'),
+      content,priority:Number(val('newRulePrio')||80),enabled:true});
+    toast('已保存 '+p.name+' 的本人规则');
+    await select(p.id);
+  }catch(e){toast('保存失败：'+e.message)}
+}
+async function refreshRulesOnPerson(){
+  if(S.current)await select(S.current.id);
+  const d=await api('/api/people');
+  S.rulesCount=d.rules_count||0;
+}
+
+/* ---------- 人员 ---------- */
+function renderPersonPanel(){
+  const list=S.people||[];
+  const p=list.find(x=>x.id===S.editPid);
+  const roleOpts=(S.roleOptions||[]).map(r=>({value:r.key,label:`${r.name}（${r.key}）· ${r.pages} 页 / ${r.tools} 工具`}));
+  const modelOpts=[{value:'',label:'跟随默认模型'}].concat((S.models||[]).map(m=>({value:m.key,label:`${m.name}（${m.model}）${m.ready?'':' · 不可用'}`})));
+  $('drawerBody').innerHTML=`
+  <div class="mini-title">${p?'编辑人员：'+esc(p.name):'新增人员'} <span class="pill">能力由角色决定，不能手写</span></div>
+  <div class="form">
+    ${field('pName','姓名',p?p.name:'',{placeholder:'例如：钱七'})}
+    ${field('pRole','角色',p?p.role:(roleOpts[0]||{}).value,{type:'select',options:roleOpts,
+      hint:'页面、工具、数据范围都按角色推导'})}
+    ${field('pDept','部门',p?p.department:'',{placeholder:'后端组'})}
+    ${field('pFeishu','飞书 open_id',(p&&p.feishu_open_id)||'',{placeholder:'ou_…（选填，用于群里 @你 和讨论结果 @通知）',
+      hint:'飞书群里 @你 时按姓名自动绑定；也可手工填。用于讨论收口时在飞书 @通知你。'})}
+    ${field('pScope','数据范围',p?p.scope:'',{type:'select',options:[
+      {value:'',label:'跟随角色默认'},{value:'own',label:'仅本人'},{value:'team',label:'本部门'},
+      {value:'all',label:'全部'}],hint:'own 会在查询时自动过滤他人数据'})}
+    ${field('pDuty','职责',p?p.duty:'',{type:'textarea',full:true,placeholder:'负责什么、边界在哪'})}
+    ${field('pPrompt','补充 System Prompt',(p&&p.custom&&p.custom.system_prompt)||'',{type:'textarea',full:true,
+      placeholder:'例如：回答先给结论，再列两条依据；涉及金额必须注明币种',
+      hint:'追加到 Agent 定义的「本人补充约定」。只是文字约束，不能改工具白名单 / 页面 / 数据范围；留空即恢复自动生成的定义。'})}
+    ${field('pModel','绑定模型',p?p.model_key:'',{type:'select',options:modelOpts})}
+    ${field('pLlm','模型开关',p?p.llm_mode:'inherit',{type:'select',options:[
+      {value:'inherit',label:'跟随门户'},{value:'on',label:'用模型'},{value:'off',label:'只用规则'}],
+      hint:'还要门户总闸打开才会真正调用'})}
+    ${field('pEnabled','启用',p?!!p.enabled:true,{type:'check',text:'停用后无法对话，档案与配置保留'})}
+    <div class="field full" style="display:flex;gap:8px">
+      <button class="btn primary sm" onclick="savePerson()">${p?'保存修改':'新增人员'}</button>
+      ${p?'<button class="btn sm" onclick="S.editPid=\'\';renderPersonPanel()">取消编辑</button>':''}
+      <button class="btn sm" onclick="renderPersonPanel()">刷新</button>
+    </div>
+  </div>
+  <div class="mini-title">现有 ${list.length} 位人员</div>
+  <table class="tbl"><thead><tr><th>姓名</th><th>角色</th><th>来源</th><th>模型</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  ${list.map(x=>`<tr>
+    <td><b>${esc(x.name)}</b><br><span style="font-size:10px;color:var(--muted)">${esc(x.department||'未分组')}</span></td>
+    <td>${esc(x.role_name)}<br><span style="font-size:10px;color:var(--muted)">${x.pages.length} 页 / ${x.tools.length} 工具</span></td>
+    <td><span class="pill">${x.source==='manual'?'门户新增':(x.from_doc?'材料·人员':(x.from_db?'数据库·负责人':'材料'))}</span></td>
+    <td style="font-size:11px">${esc(x.model_key||'默认')}<br>
+      <span class="pill ${x.llm_mode==='on'?'ok':(x.llm_mode==='off'?'bad':'')}">${
+        x.llm_mode==='on'?'用模型':(x.llm_mode==='off'?'只用规则':'跟随门户')}</span></td>
+    <td>${x.enabled?'<span class="pill ok">启用</span>':'<span class="pill bad">停用</span>'}</td>
+    <td><div class="row-actions">
+      <button class="btn sm" onclick="editPerson('${x.id}')">编辑</button>
+      <button class="btn sm" onclick="select('${x.id}');closeDrawer()">打开</button>
+      <button class="btn sm" onclick="removePerson('${x.id}','${esc(x.source)}')">${x.source==='manual'?'删除':'停用'}</button>
+    </div></td></tr>`).join('')}</tbody></table>
+  <div class="hint" style="font-size:11px;color:var(--muted);margin-top:10px">
+    材料里出现过的人删不掉：名字来自业务需求或任务负责人，删了下次「重新分析」还会回来，所以只做停用。
+    门户新增的人可以物理删除。</div>`;
+}
+function editPerson(pid){S.editPid=pid;openDrawer('person')}
+async function savePerson(){
+  const p=(S.people||[]).find(x=>x.id===S.editPid);
+  const body={name:val('pName'),role:val('pRole'),department:val('pDept'),duty:val('pDuty'),
+    system_prompt:val('pPrompt'),scope:val('pScope'),model_key:val('pModel'),
+    llm_mode:val('pLlm'),enabled:val('pEnabled'),feishu_open_id:val('pFeishu')};
+  if(!body.name){toast('姓名不能为空');return}
+  try{
+    if(p)await api('/api/people/'+encodeURIComponent(p.id),
+      {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    else await post('/api/people',body);
+    toast(p?'已保存':'已新增 '+body.name);
+    S.editPid='';
+    await boot();
+    openDrawer('person');
+  }catch(e){toast('保存失败：'+e.message)}
+}
+async function removePerson(pid,source){
+  const label=source==='manual'?'删除':'停用';
+  if(!confirm(label+'这位人员？'))return;
+  try{
+    const r=await api('/api/people/'+encodeURIComponent(pid),{method:'DELETE'});
+    toast(r.message||('已'+label));
+    if(S.current&&S.current.id===pid)S.current=null;
+    await boot();openDrawer('person');
+  }catch(e){toast('操作失败：'+e.message)}
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+:root{
+  --bg:#f5f7fa; --panel:#ffffff; --ink:#1d2733; --muted:#718096; --line:#e3e8ef;
+  --brand:#2f6feb; --brand-soft:#eaf1ff; --ok:#1f9254; --ok-soft:#e8f6ee;
+  --warn:#b7791f; --warn-soft:#fff5e2; --danger:#c0392b; --danger-soft:#fdeceb;
+  --radius:10px; --shadow:0 1px 3px rgba(21,35,60,.06),0 8px 24px rgba(21,35,60,.04);
+}
+/* ---------- 主题预设：只覆盖变量，布局零改动 ----------
+   借鉴 dsh-claude-style 的六套配色思路：Claude 暖橙 / DeepSeek 蓝 / 羊皮纸 /
+   森林 / 暮色 / 蔷薇，明暗各一档。data-mode=auto 跟随系统。 */
+:root[data-theme="claude"]{
+  --bg:#f7f6f3; --panel:#ffffff; --ink:#3a3632; --muted:#8a8178; --line:#e9e3db;
+  --brand:#c15f3c; --brand-soft:#faf0ea; --ok:#5c8a63; --ok-soft:#eef5ef;
+  --warn:#a97b2e; --warn-soft:#fbf4e6; --danger:#b2483a; --danger-soft:#fbedeb;
+}
+:root[data-theme="deepseek"]{
+  --bg:#f4f7fb; --panel:#ffffff; --ink:#1b2a41; --muted:#6b7b91; --line:#dfe7f1;
+  --brand:#315efb; --brand-soft:#e8efff; --ok:#159567; --ok-soft:#e6f6f0;
+  --warn:#a9751b; --warn-soft:#fdf4e3; --danger:#c23b3b; --danger-soft:#fceded;
+}
+:root[data-theme="parchment"]{
+  --bg:#f3ecd9; --panel:#fdf8e9; --ink:#4a3b28; --muted:#8c7a60; --line:#e0d3b6;
+  --brand:#9a6b2f; --brand-soft:#f2e6cd; --ok:#5e7d4f; --ok-soft:#e8efdf;
+  --warn:#9a6b2f; --warn-soft:#f5ead4; --danger:#a44632; --danger-soft:#f5e0da;
+}
+:root[data-theme="forest"]{
+  --bg:#eef3ef; --panel:#ffffff; --ink:#25382e; --muted:#6f8677; --line:#d9e5dc;
+  --brand:#2f7d54; --brand-soft:#e5f2eb; --ok:#2f7d54; --ok-soft:#e5f2eb;
+  --warn:#8a6a24; --warn-soft:#f8f1df; --danger:#b0453c; --danger-soft:#f9e8e6;
+}
+:root[data-theme="dusk"]{
+  --bg:#f1eef6; --panel:#ffffff; --ink:#342d43; --muted:#857a96; --line:#e4ddef;
+  --brand:#7152a8; --brand-soft:#efe9f9; --ok:#4c7d6a; --ok-soft:#e7f1ec;
+  --warn:#93682b; --warn-soft:#f8f0e2; --danger:#a84465; --danger-soft:#f8e8ef;
+}
+:root[data-theme="rose"]{
+  --bg:#faf1f3; --panel:#ffffff; --ink:#433239; --muted:#9a8089; --line:#f0dfe4;
+  --brand:#c04b6e; --brand-soft:#fae9ef; --ok:#4e8566; --ok-soft:#e7f2ec;
+  --warn:#a27427; --warn-soft:#f9f0df; --danger:#b23b4f; --danger-soft:#f9e5e9;
+}
+@media (prefers-color-scheme:dark){
+  :root[data-mode="auto"]{
+    --bg:#141921; --panel:#1c232d; --ink:#e6ecf4; --muted:#94a3b6; --line:#2e3946;
+    --brand:#5b8cff; --brand-soft:#1e2c44; --ok:#43b98a; --ok-soft:#173029;
+    --warn:#d6a544; --warn-soft:#352b17; --danger:#ef6b6b; --danger-soft:#38201f;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.2);
+  }
+  :root[data-mode="auto"][data-theme="claude"]{
+    --bg:#1c1917; --panel:#26221f; --ink:#f0eae4; --muted:#a89c92; --line:#3a332e;
+    --brand:#e08a63; --brand-soft:#3a2b23; --ok:#7fb487; --ok-soft:#23332a;
+    --warn:#dfae5a; --warn-soft:#3a3020; --danger:#e87272; --danger-soft:#3b2323;
+  }
+  :root[data-mode="auto"][data-theme="parchment"]{
+    --bg:#2a251c; --panel:#332d22; --ink:#f2e9d6; --muted:#b3a488; --line:#4a4031;
+    --brand:#dbae6b; --brand-soft:#423725; --ok:#98b985; --ok-soft:#2c3825;
+  }
+  :root[data-mode="auto"][data-theme="forest"]{
+    --bg:#16211b; --panel:#1e2b23; --ink:#e2f0e7; --muted:#95b3a1; --line:#2c4034;
+    --brand:#6fc496; --brand-soft:#203a2c; --ok:#6fc496; --ok-soft:#203a2c;
+  }
+  :root[data-mode="auto"][data-theme="dusk"]{
+    --bg:#1c1826; --panel:#251f32; --ink:#ece5f5; --muted:#a99bbb; --line:#392f4c;
+    --brand:#a888e0; --brand-soft:#332947; --ok:#7bb9a1; --ok-soft:#22362f;
+  }
+  :root[data-mode="auto"][data-theme="rose"]{
+    --bg:#251c20; --panel:#30242a; --ink:#f5e8ec; --muted:#b79aa4; --line:#493239;
+    --brand:#eb85a5; --brand-soft:#452a35; --ok:#84bb9b; --ok-soft:#25372e;
+  }
+}
+:root[data-mode="dark"]{
+  --bg:#141921; --panel:#1c232d; --ink:#e6ecf4; --muted:#94a3b6; --line:#2e3946;
+  --brand:#5b8cff; --brand-soft:#1e2c44; --ok:#43b98a; --ok-soft:#173029;
+  --warn:#d6a544; --warn-soft:#352b17; --danger:#ef6b6b; --danger-soft:#38201f;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.2);
+}
